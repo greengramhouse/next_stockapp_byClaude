@@ -85,4 +85,6 @@ docs/spec.md            # ข้อกำหนดฉบับเต็ม + che
 
 ## สถานะงาน
 
-Phase 1 (Foundation) เสร็จครบแล้ว — ถัดไปคือ Phase 2 (Core Features) ดู checklist ใน `docs/spec.md` §4
+Phase 1 (Foundation) + Phase 2 (Core Features) เสร็จครบแล้ว — ถัดไปคือ Phase 3 (Agentic Quality) ดู checklist ใน `docs/spec.md` §4
+
+**Phase 2 ที่ทำเสร็จ (F1–F6):** หน้าแอปทั้งหมดอยู่ใน route group `app/(app)/` (dashboard, products, stock-in, stock-out, history, reports, users, profile, settings), shell + sidebar/topbar/dark-mode อยู่ใน `components/app/`, server actions อยู่ที่ `app/(app)/products/actions.ts` (CRUD) และ `app/(app)/stock/actions.ts` (รับเข้า/เบิกจ่าย atomic + กันเบิกเกิน), CSV export ที่ `app/api/export/{products,history}/route.ts`, slash commands ที่ `.claude/commands/`. UI ยึดตาม design ใน `project-ui/` (ธีมชมพู Green Gram, ฟอนต์ Inter+Anuphan). หน้า users/profile/settings เป็น UI เสริมนอกขอบเขต MVP (ระบบไม่มี login)

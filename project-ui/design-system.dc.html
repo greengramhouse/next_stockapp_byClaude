@@ -1,0 +1,941 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          @keyframes spin {
+            to {
+              transform: rotate(360deg);
+            }
+          }
+          body {
+            margin: 0;
+          }
+        </style>
+      </helmet>
+
+      <div
+        style="
+          width: 1240px;
+          margin: 0 auto;
+          background: #fff8fa;
+          font-family: &quot;Inter&quot;, &quot;Anuphan&quot;, sans-serif;
+          color: #2b2230;
+          padding-bottom: 80px;
+        "
+      >
+        <!-- COVER -->
+        <div
+          style="
+            background: linear-gradient(
+              150deg,
+              #ffa8cb 0%,
+              #ff84ba 45%,
+              #f0568f 100%
+            );
+            padding: 56px 64px 48px;
+            position: relative;
+            overflow: hidden;
+          "
+        >
+          <div
+            style="
+              position: absolute;
+              right: -60px;
+              top: -70px;
+              width: 280px;
+              height: 280px;
+              border-radius: 50%;
+              background: rgba(255, 255, 255, 0.14);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              right: 140px;
+              bottom: -100px;
+              width: 220px;
+              height: 220px;
+              border-radius: 50%;
+              background: rgba(255, 201, 77, 0.22);
+            "
+          ></div>
+          <div
+            style="
+              position: absolute;
+              left: 60%;
+              top: 10px;
+              width: 90px;
+              height: 90px;
+              border-radius: 50%;
+              background: rgba(110, 195, 232, 0.25);
+            "
+          ></div>
+          <div
+            style="
+              position: relative;
+              z-index: 1;
+              display: flex;
+              align-items: center;
+              gap: 18px;
+              margin-bottom: 28px;
+            "
+          >
+            <div
+              style="
+                background: rgba(255, 255, 255, 0.97);
+                border-radius: 20px;
+                padding: 6px;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+              "
+            >
+              <img
+                src="assets/greengram-logo.png"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  display: block;
+                  object-fit: contain;
+                  border-radius: 14px;
+                "
+                alt="Green Gram"
+              />
+            </div>
+            <div>
+              <div
+                style="
+                  color: rgba(255, 255, 255, 0.7);
+                  font-size: 13px;
+                  letter-spacing: 0.18em;
+                  font-weight: 600;
+                "
+              >
+                DESIGN SYSTEM
+              </div>
+              <div
+                style="
+                  color: #fff;
+                  font-size: 15px;
+                  letter-spacing: 0.04em;
+                  margin-top: 3px;
+                "
+              >
+                GREEN GRAM STOCK
+              </div>
+            </div>
+          </div>
+          <h1
+            style="
+              color: #fff;
+              font-size: 46px;
+              font-weight: 800;
+              letter-spacing: -0.02em;
+              margin: 0 0 12px;
+              line-height: 1.1;
+            "
+          >
+            Green Gram Stock Design System
+          </h1>
+          <p
+            style="
+              color: rgba(255, 255, 255, 0.9);
+              font-size: 17px;
+              margin: 0 0 28px;
+              max-width: 640px;
+              line-height: 1.5;
+            "
+          >
+            คู่มือระบบดีไซน์ — สี ฟอนต์ ไอคอน ปุ่ม และส่วนประกอบ UI ทั้งหมด
+            สำหรับระบบคลังสินค้าเบิกจ่าย (Next.js + Tailwind CSS + shadcn/ui)
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            {{ coverChips }}
+          </div>
+        </div>
+
+        <div style="padding: 0 64px">
+          <!-- 01 COLORS -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >01</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                สีในระบบ — Color Palette
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              สีแบรนด์ Green Gram โทนพาสเทลสดใส สีตามความหมาย และชุดสีสำหรับ
+              Dark Mode
+            </p>
+            {{ colorsBlock }}
+          </div>
+
+          <!-- 02 TYPOGRAPHY -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >02</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                ตัวอักษร — Typography
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              Inter สำหรับภาษาอังกฤษและตัวเลข · Anuphan สำหรับภาษาไทย
+            </p>
+            {{ typeBlock }}
+          </div>
+
+          <!-- 03 ICONS -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >03</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                ไอคอน — Icon Library
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              Hugeicons Stroke Rounded (แพ็กเกจฟรี) · viewBox 24×24 · stroke 1.5
+              · ปรับสี/ขนาด/น้ำหนักเส้นได้
+            </p>
+            {{ iconsBlock }}
+          </div>
+
+          <!-- 04 BUTTONS -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >04</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                ปุ่ม — Buttons
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              ปุ่มหลัก ปุ่มรอง และปุ่มเสริมต่าง ๆ
+            </p>
+            {{ buttonsBlock }}
+          </div>
+
+          <!-- 05 FORMS -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >05</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                ฟอร์ม — Inputs &amp; Controls
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              ช่องกรอกข้อมูล สวิตช์ checkbox segmented control และ badge
+              สถานะสต็อก
+            </p>
+            {{ formsBlock }}
+          </div>
+
+          <!-- 06 SURFACES -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >06</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                การ์ด &amp; สถานะ — Cards, Badges, Table Rows
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              การ์ดสรุป แถวตาราง และป้ายสถานะสต็อก
+            </p>
+            {{ surfacesBlock }}
+          </div>
+
+          <!-- 07 TOKENS -->
+          <div style="padding: 52px 0 0">
+            <div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 14px;
+                margin-bottom: 6px;
+              "
+            >
+              <span
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 10px;
+                  background: #ff84ba;
+                  color: #fff;
+                  font-size: 14px;
+                  font-weight: 700;
+                "
+                >07</span
+              >
+              <h2
+                style="
+                  font-size: 28px;
+                  font-weight: 700;
+                  margin: 0;
+                  letter-spacing: -0.01em;
+                "
+              >
+                โทเคน — Radius, Elevation, Spacing
+              </h2>
+            </div>
+            <p
+              style="
+                color: #9c8f97;
+                font-size: 14px;
+                margin: 0 0 24px;
+                padding-left: 48px;
+              "
+            >
+              ค่ามาตรฐานของมุมโค้ง เงา และระยะห่าง
+            </p>
+            {{ tokensBlock }}
+          </div>
+
+          <!-- FOOTER -->
+          <div
+            style="
+              margin-top: 60px;
+              padding: 28px 0;
+              border-top: 1px solid #f3d9e4;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              color: #9c8f97;
+              font-size: 13px;
+            "
+          >
+            <span>Green Gram Stock · Design System v1.0</span>
+            <span>ระบบคลังสินค้าเบิกจ่าย · Next.js + Tailwind + shadcn/ui</span>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+    <script type="text/x-dc" data-dc-script>
+      class Component extends DCLogic {
+        C = {
+          pri:'#FF84BA', priDk:'#E85D96', priLt:'#FFE3F0', priDeep:'#F0568F',
+          green:'#4FAF82', greenDk:'#2F8F63', greenLt:'#E3F6EC',
+          yellow:'#FFC94D', yellowDk:'#C98A00', yellowLt:'#FFF3D6',
+          blue:'#6EC3E8', blueDk:'#2F8FC0', blueLt:'#E5F4FB',
+          bg:'#FFF8FA', card:'#FFFFFF', border:'#F3D9E4',
+          txDk:'#2B2230', txMd:'#6B5F68', txSb:'#9C8F97',
+          aGr:'#1F9D63', aBg:'#DFF6EA', aTx:'#146239',
+          pGr:'#D97706', pBg:'#FFF3D6', pTx:'#8A5D00',
+          lRd:'#E5484D', lBg:'#FDE7E8', lTx:'#99201F',
+          cyBg:'#E5F4FB', cyTx:'#1B5E82',
+        };
+        mono = "'JetBrains Mono',monospace";
+
+        /* ─── ICON SET (Hugeicons Stroke Rounded style) ─── */
+        ic(name, size, color, sw, key) {
+          const h = React.createElement;
+          size = size || 24; color = color || 'currentColor'; sw = sw || 1.5;
+          const P = {
+            dashboard: [["rect",{x:3,y:3,width:8,height:8,rx:2.2}],["rect",{x:13,y:3,width:8,height:8,rx:2.2}],["rect",{x:3,y:13,width:8,height:8,rx:2.2}],["rect",{x:13,y:13,width:8,height:8,rx:2.2}]],
+            box: [["path",{d:"M3 8.5L12 4L21 8.5V15.5L12 20L3 15.5V8.5Z"}],["path",{d:"M3 8.5L12 13L21 8.5"}],["path",{d:"M12 13V20"}]],
+            packageIn: [["path",{d:"M3 10.5L12 6.2L21 10.5V17L12 21.3L3 17V10.5Z"}],["path",{d:"M12 2.2V9.5"}],["path",{d:"M9 6.5L12 9.5L15 6.5"}]],
+            packageOut: [["path",{d:"M3 10.5L12 6.2L21 10.5V17L12 21.3L3 17V10.5Z"}],["path",{d:"M12 9.5V2.2"}],["path",{d:"M9 5.2L12 2.2L15 5.2"}]],
+            chart: [["path",{d:"M4 20V10"}],["path",{d:"M10 20V4"}],["path",{d:"M16 20V13"}],["path",{d:"M4 20H20"}]],
+            users: [["path",{d:"M2 20C2 16.7 4.7 14 8 14C11.3 14 14 16.7 14 20"}],["circle",{cx:"8",cy:"8",r:"4"}],["path",{d:"M15 14.5C17.8 15 20 17.3 20 20"}],["path",{d:"M14.5 4.3C16 4.9 17 6.3 17 8C17 9.7 16 11.1 14.5 11.7"}]],
+            settings: [["circle",{cx:"12",cy:"12",r:"3"}],["path",{d:"M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9c.2.6.8 1 1.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1z"}]],
+            search: [["path",{d:"M17 17L21 21"}],["path",{d:"M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"}]],
+            filter: [["path",{d:"M4 5H20"}],["path",{d:"M7 12H17"}],["path",{d:"M10 19H14"}]],
+            plus: [["path",{d:"M12.001 5.00003V19.002"}],["path",{d:"M19.002 12.002L4.99998 12.002"}]],
+            edit: [["path",{d:"M14.0737 3.88545C14.8189 3.07808 15.1915 2.6744 15.5874 2.43893C16.5427 1.87076 17.7191 1.85309 18.6904 2.39232C19.0929 2.6158 19.4769 3.00812 20.245 3.79276C21.0131 4.5774 21.3972 4.96972 21.6159 5.38093C22.1438 6.37312 22.1265 7.57479 21.5703 8.5507C21.3398 8.95516 20.9446 9.33578 20.1543 10.097L10.7506 19.1543C9.25288 20.5969 8.504 21.3182 7.56806 21.6837C6.63212 22.0493 5.6032 22.0224 3.54536 21.9686L3.26538 21.9613C2.63891 21.9449 2.32567 21.9367 2.14359 21.73C1.9615 21.5234 1.98636 21.2043 2.03608 20.5662L2.06308 20.2197C2.20301 18.4235 2.27297 17.5255 2.62371 16.7182C2.97444 15.9109 3.57944 15.2555 4.78943 13.9445L14.0737 3.88545Z"}],["path",{d:"M13 4L20 11"}]],
+            trash: [["path",{d:"M4 7H20"}],["path",{d:"M9 7V4.5C9 3.7 9.7 3 10.5 3H13.5C14.3 3 15 3.7 15 4.5V7"}],["path",{d:"M6 7L6.8 19.2C6.9 20.7 8.1 21.9 9.6 21.9H14.4C15.9 21.9 17.1 20.7 17.2 19.2L18 7"}],["path",{d:"M10 11V17"}],["path",{d:"M14 11V17"}]],
+            download: [["path",{d:"M12 3V15"}],["path",{d:"M7 10L12 15L17 10"}],["path",{d:"M4 19H20"}]],
+            alertTriangle: [["path",{d:"M10.4 3.9L2.6 17.5C2 18.6 2.8 20 4.1 20H19.9C21.2 20 22 18.6 21.4 17.5L13.6 3.9C13 2.8 11 2.8 10.4 3.9Z"}],["path",{d:"M12 9V13.5"}],["path",{d:"M12 16.5H12.01"}]],
+            chevronDown: [["path",{d:"M6 9L12 15L18 9"}]],
+            chevronL: [["path",{d:"M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18"}]],
+            chevronR: [["path",{d:"M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"}]],
+            x: [["path",{d:"M6 6L18 18"}],["path",{d:"M18 6L6 18"}]],
+            menu: [["path",{d:"M4 6H20"}],["path",{d:"M4 12H20"}],["path",{d:"M4 18H20"}]],
+            bell: [["path",{d:"M20 18.5011L18.349 7.93407C17.8603 4.80601 15.166 2.5 12 2.5C8.83398 2.5 6.13971 4.80601 5.65098 7.93407L4 18.5011"}],["path",{d:"M20 18.5C20 16.8431 16.4183 15.5 12 15.5C7.58172 15.5 4 16.8431 4 18.5C4 20.1569 7.58172 21.5 12 21.5C16.4183 21.5 20 20.1569 20 18.5Z"}],["path",{d:"M13 18.5H11"}]],
+            calendar: [["path",{d:"M16 2V6M8 2V6"}],["path",{d:"M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z"}],["path",{d:"M3 10H21"}]],
+            history: [["circle",{cx:"12",cy:"12",r:"10"}],["path",{d:"M9.5 9.5L12.9999 12.9996M16 8L11 13"}]],
+            mail: [["path",{d:"M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6"}],["path",{d:"M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z"}]],
+            user: [["path",{d:"M17 8.5C17 5.73858 14.7614 3.5 12 3.5C9.23858 3.5 7 5.73858 7 8.5C7 11.2614 9.23858 13.5 12 13.5C14.7614 13.5 17 11.2614 17 8.5Z"}],["path",{d:"M19 20.5C19 16.634 15.866 13.5 12 13.5C8.13401 13.5 5 16.634 5 20.5"}]],
+            lock: [["path",{d:"M12 16.5V14.5"}],["path",{d:"M4.2678 18.8447C4.49268 20.515 5.87612 21.8235 7.55965 21.9009C8.97627 21.966 10.4153 22 12 22C13.5847 22 15.0237 21.966 16.4403 21.9009C18.1239 21.8235 19.5073 20.515 19.7322 18.8447C19.8789 17.7547 20 16.6376 20 15.5C20 14.3624 19.8789 13.2453 19.7322 12.1553C19.5073 10.485 18.1239 9.17649 16.4403 9.09909C15.0237 9.03397 13.5847 9 12 9C10.4153 9 8.97627 9.03397 7.55965 9.09909C5.87612 9.17649 4.49268 10.485 4.2678 12.1553C4.12104 13.2453 3.99999 14.3624 3.99999 15.5C3.99999 16.6376 4.12104 17.7547 4.2678 18.8447Z"}],["path",{d:"M7.5 9V6.5C7.5 4.01472 9.51472 2 12 2C14.4853 2 16.5 4.01472 16.5 6.5V9"}]],
+            eye: [["path",{d:"M21.544 11.045C21.848 11.4713 22 11.6845 22 12C22 12.3155 21.848 12.5287 21.544 12.955C20.1779 14.8706 16.6892 19 12 19C7.31078 19 3.8221 14.8706 2.45604 12.955C2.15201 12.5287 2 12.3155 2 12C2 11.6845 2.15201 11.4713 2.45604 11.045C3.8221 9.12944 7.31078 5 12 5C16.6892 5 20.1779 9.12944 21.544 11.045Z"}],["path",{d:"M15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12Z"}]],
+            eyeOff: [["path",{d:"M22 8C22 8 18 14 12 14C6 14 2 8 2 8"}],["path",{d:"M15 13.5L16.5 16"}],["path",{d:"M20 11L22 13"}],["path",{d:"M2 13L4 11"}],["path",{d:"M9 13.5L7.5 16"}]],
+            checkCircle: [["path",{d:"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"}],["path",{d:"M8 12.5L10.5 15L16 9"}]],
+            xCircle: [["path",{d:"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"}],["path",{d:"M14.9994 15L9 9M9.00064 15L15 9"}]],
+            login: [["path",{d:"M6 18C6 18.4644 6 18.6965 6.022 18.8918C6.20482 20.5145 7.48545 21.7952 9.10814 21.978C9.30345 22 9.53562 22 9.99998 22H13C16.2998 22 17.9497 22 18.9749 20.9749C20 19.9498 20 18.2998 20 15L20 8.99998C20 5.70016 20 4.05024 18.9748 3.02512C17.9497 2 16.2998 2 13 2H9.99998C9.53563 2 9.30345 2 9.10814 2.02201C7.48545 2.20483 6.20482 3.48547 6.022 5.10816C6 5.30347 6 5.53565 6 6"}],["path",{d:"M4.07612 11.1183C4 11.3021 4 11.535 4 12.001C4 12.4669 4 12.6999 4.07612 12.8837C4.17761 13.1287 4.37229 13.3234 4.61732 13.4249C4.80109 13.501 5.03406 13.501 5.5 13.501H10.5C10.5002 15.2503 10.511 16.1299 11.0623 16.3858C11.7045 16.6353 12.3999 16.0139 13.7907 14.7711C15.2576 13.4602 15.9912 12.7851 16 11.957C15.9912 11.1289 15.2576 10.4538 13.7907 9.14301C12.3999 7.90018 11.7045 7.27876 11.1249 7.50171C10.5018 7.78844 10.5 8.69318 10.5 10.501H5.5C5.03406 10.501 4.80109 10.501 4.61732 10.5771C4.37229 10.6786 4.17761 10.8733 4.07612 11.1183Z"}]],
+            logout: [["path",{d:"M18 18C18 18.4644 18 18.6965 17.978 18.8918C17.7952 20.5145 16.5145 21.7952 14.8919 21.978C14.6965 22 14.4644 22 14 22H11C7.70017 22 6.05025 22 5.02513 20.9749C4 19.9498 4 18.2998 4 15L4.00001 8.99998C4.00001 5.70016 4.00003 4.05024 5.02514 3.02512C6.05027 2 7.70018 2 11 2H14C14.4644 2 14.6965 2 14.8919 2.02201C16.5145 2.20483 17.7952 3.48547 17.978 5.10816C18 5.30347 18 5.53565 18 6"}],["path",{d:"M8.07612 11.1183C8 11.3021 8 11.535 8 12.001C8 12.4669 8 12.6999 8.07612 12.8837C8.17761 13.1287 8.37229 13.3234 8.61732 13.4249C8.80109 13.501 9.03406 13.501 9.5 13.501H14.5C14.5002 15.2503 14.511 16.1299 15.0623 16.3858C15.7045 16.6353 16.3999 16.0139 17.7907 14.7711C19.2576 13.4602 19.9912 12.7851 20 11.957C19.9912 11.1289 19.2576 10.4538 17.7907 9.14301C16.3999 7.90018 15.7045 7.27876 15.1249 7.50171C14.5018 7.78844 14.5 8.69318 14.5 10.501H9.5C9.03406 10.501 8.80109 10.501 8.61732 10.5771C8.37229 10.6786 8.17761 10.8733 8.07612 11.1183Z"}]],
+            sun: [["path",{d:"M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z"}],["path",{d:"M12 2V3.5M12 20.5V22M19.0708 19.0713L18.0101 18.0106M5.98926 5.98926L4.9286 4.9286M22 12H20.5M3.5 12H2M19.0713 4.92871L18.0106 5.98937M5.98975 18.0107L4.92909 19.0714"}]],
+            moon: [["path",{d:"M21.5 14.0784C20.3003 14.7189 18.9301 15.0821 17.4751 15.0821C12.7491 15.0821 8.91792 11.2509 8.91792 6.52485C8.91792 5.06986 9.28105 3.69968 9.92163 2.5C5.66765 3.49698 2.5 7.31513 2.5 11.8731C2.5 17.1899 6.8101 21.5 12.1269 21.5C16.6849 21.5 20.503 18.3324 21.5 14.0784Z"}]],
+          };
+          return h('svg', {key:key, viewBox:'0 0 24 24', width:size, height:size, fill:'none', stroke:color, strokeWidth:sw, strokeLinecap:'round', strokeLinejoin:'round', style:{display:'block',flexShrink:0}},
+            ...(P[name]||[]).map((p,i) => h(p[0], {key:i, ...p[1]})));
+        }
+        get iconNames(){ return ['dashboard','box','packageIn','packageOut','chart','users','settings','search','filter','plus','edit','trash','download','alertTriangle','chevronDown','chevronL','chevronR','x','menu','bell','calendar','history','mail','user','lock','eye','eyeOff','checkCircle','xCircle','login','logout','sun','moon']; }
+
+        card(children, pad){ const h=React.createElement; return h('div',{style:{background:this.C.card,borderRadius:16,padding:pad||24,boxShadow:'0 2px 12px rgba(255,132,186,0.08)',border:`1px solid ${this.C.border}`}}, children); }
+        subTitle(t){ const h=React.createElement; return h('div',{style:{fontSize:13,fontWeight:700,color:this.C.txMd,marginBottom:14,letterSpacing:'0.04em',textTransform:'uppercase'}}, t); }
+        codePill(t){ const h=React.createElement; return h('span',{style:{fontFamily:this.mono,fontSize:11,color:this.C.txMd,background:this.C.bg,borderRadius:6,padding:'2px 7px'}}, t); }
+
+        renderCoverChips(){
+          const h=React.createElement;
+          const items=[['13','สี'],['2','Font Family'],['33','ไอคอน'],['6','ปุ่ม'],['9','ส่วนประกอบ']];
+          return items.map((it,i)=>h('div',{key:i,style:{display:'flex',alignItems:'baseline',gap:7,background:'rgba(255,255,255,0.16)',border:'1px solid rgba(255,255,255,0.28)',borderRadius:20,padding:'8px 16px'}},
+            h('span',{style:{color:'#fff',fontSize:17,fontWeight:700}},it[0]),
+            h('span',{style:{color:'rgba(255,255,255,0.85)',fontSize:13}},it[1])));
+        }
+
+        /* ─── 01 COLORS ─── */
+        swatch(hex, name, role){
+          const h=React.createElement; const C=this.C;
+          const light = ['#FFFFFF','#FFF8FA','#DFF6EA','#FFF3D6','#FDE7E8','#E5F4FB','#F3D9E4','#FFE3F0'].includes(hex.toUpperCase());
+          return h('div',{key:hex+name,style:{borderRadius:13,overflow:'hidden',border:`1px solid ${C.border}`,background:C.card}},
+            h('div',{style:{height:84,background:hex,borderBottom:light?`1px solid ${C.border}`:'none'}}),
+            h('div',{style:{padding:'10px 12px'}},
+              h('div',{style:{fontSize:13,fontWeight:700,color:C.txDk,marginBottom:2}},name),
+              h('div',{style:{fontSize:11,color:C.txSb,marginBottom:6}},role),
+              h('span',{style:{fontFamily:this.mono,fontSize:11.5,color:C.txMd,letterSpacing:'0.02em'}},hex)));
+        }
+        swatchGrid(items, cols){
+          const h=React.createElement;
+          return h('div',{style:{display:'grid',gridTemplateColumns:`repeat(${cols||5},1fr)`,gap:12}}, items.map(it=>this.swatch(it[0],it[1],it[2])));
+        }
+        renderColors(){
+          const h=React.createElement; const C=this.C;
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            this.card([
+              this.subTitle('Brand · สีแบรนด์'),
+              this.swatchGrid([
+                [C.pri,'Primary Pink','ปุ่มหลัก ลิงก์ แอคทีฟ'],
+                [C.priDk,'Primary Dark','hover / active text'],
+                [C.priLt,'Primary Tint','พื้นหลังอ่อน'],
+                [C.green,'Accent Green','สำเร็จ / โลโก้'],
+                [C.yellow,'Accent Yellow','เตือน / ไฮไลต์'],
+                [C.blue,'Accent Blue','ข้อมูล / กราฟ'],
+              ],6)
+            ]),
+            this.card([
+              this.subTitle('Surface & Neutral · พื้นผิวและโทนกลาง'),
+              this.swatchGrid([
+                [C.bg,'Background','พื้นหลังหน้าจอ'],
+                [C.card,'Card / Surface','การ์ด พื้นผิว'],
+                [C.border,'Border','เส้นขอบ เส้นคั่น'],
+                [C.txDk,'Text Dark','หัวข้อ ข้อความหลัก'],
+                [C.txMd,'Text Medium','ข้อความรอง'],
+                [C.txSb,'Text Subtle','คำอธิบาย caption'],
+              ],6)
+            ]),
+            this.card([
+              this.subTitle('Semantic · สีตามความหมาย (สถานะสต็อก)'),
+              h('div',{style:{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14}},
+                ...[
+                  ['Success · ปกติ',C.aGr,C.aBg,C.aTx,'สินค้าคงเหลือปกติ'],
+                  ['Warning · ใกล้หมด',C.pGr,C.pBg,C.pTx,'quantity ≤ reorderPoint'],
+                  ['Error · หมดสต็อก',C.lRd,C.lBg,C.lTx,'quantity = 0'],
+                  ['Info · ทั่วไป',C.blueDk,C.cyBg,C.cyTx,'รายการเคลื่อนไหว / แจ้งเตือน'],
+                ].map((s,i)=>h('div',{key:i,style:{borderRadius:13,border:`1px solid ${C.border}`,overflow:'hidden',background:C.card}},
+                  h('div',{style:{background:s[2],padding:'14px 14px 12px'}},
+                    h('span',{style:{display:'inline-flex',alignItems:'center',gap:6,background:s[2],color:s[3],fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:20,border:`1px solid ${s[1]}33`}},
+                      h('span',{style:{width:7,height:7,borderRadius:'50%',background:s[1],display:'block'}}), 'Badge')),
+                  h('div',{style:{padding:'10px 13px'}},
+                    h('div',{style:{fontSize:12.5,fontWeight:700,color:C.txDk,marginBottom:6}},s[0]),
+                    h('div',{style:{fontSize:11,color:C.txSb,marginBottom:8}},s[4]),
+                    h('div',{style:{display:'flex',gap:5,flexWrap:'wrap'}}, [['fg',s[1]],['bg',s[2]],['tx',s[3]]].map((p,j)=>h('span',{key:j,style:{fontFamily:this.mono,fontSize:10,color:C.txMd,background:C.bg,borderRadius:5,padding:'2px 6px'}},p[1]))))))
+              )
+            ]),
+            this.card([
+              this.subTitle('Gradients · ไล่เฉดที่ใช้บ่อย'),
+              h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12}},
+                ...[['Primary / ปุ่มหลัก','linear-gradient(135deg,#FFA8CB,#FF84BA)','135deg · #FFA8CB → #FF84BA'],
+                    ['Hero / Auth splash','linear-gradient(160deg,#FFA8CB,#FF84BA 55%,#F0568F)','160deg · #FFA8CB · #FF84BA · #F0568F'],
+                    ['Sidebar dark','linear-gradient(180deg,#2B2230,#211A26)','180deg · #2B2230 → #211A26']]
+                  .map((g,i)=>h('div',{key:i,style:{borderRadius:13,overflow:'hidden',border:`1px solid ${C.border}`}},
+                    h('div',{style:{height:74,background:g[1]}}),
+                    h('div',{style:{padding:'10px 13px',background:C.card}},
+                      h('div',{style:{fontSize:12.5,fontWeight:700,color:C.txDk,marginBottom:5}},g[0]),
+                      h('span',{style:{fontFamily:this.mono,fontSize:10.5,color:C.txMd,lineHeight:1.4,wordBreak:'break-all'}},g[2])))))
+            ]),
+            this.card([
+              this.subTitle('Dark Mode · ชุดสีโหมดมืด'),
+              h('div',{style:{background:'#1C171F',borderRadius:13,padding:18}},
+                h('div',{style:{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:12}},
+                  ...[
+                    ['#FF9CC4','Primary'],['#1C171F','Background'],['#2A222C','Card'],['#453A47','Border'],['#FBF3F7','Text Dark'],['#B79AA9','Text Subtle'],
+                  ].map((s,i)=>h('div',{key:i},
+                    h('div',{style:{height:56,background:s[0],borderRadius:9,border:'1px solid rgba(255,255,255,0.08)'}}),
+                    h('div',{style:{fontSize:11.5,fontWeight:600,color:'#FBF3F7',marginTop:7}},s[1]),
+                    h('div',{style:{fontFamily:this.mono,fontSize:10.5,color:'#B79AA9',marginTop:1}},s[0])))))
+            ])
+          );
+        }
+
+        /* ─── 02 TYPOGRAPHY ─── */
+        renderType(){
+          const h=React.createElement; const C=this.C;
+          const scale=[
+            ['Display','30','700','ตัวเลขเด่น มูลค่าสต็อก','฿906,430'],
+            ['Title L','21','700','หัวข้อหน้า · Auth header','เข้าสู่ระบบ'],
+            ['Title','18','700','หัวข้อ AppBar','ภาพรวมคลังสินค้า'],
+            ['Section','14','700','หัวข้อกลุ่ม','รายการสินค้าในคลัง'],
+            ['Card Title','13','700','ชื่อรายการในการ์ด','น้ำดื่ม 600ml (ลัง)'],
+            ['Body','13','400','เนื้อหาทั่วไป','กรอกจำนวนที่รับเข้าและหมายเหตุ'],
+            ['Label','12','600','ป้ายกำกับ field','อีเมล'],
+            ['Caption','11','400','คำอธิบาย SKU','SKU-1001'],
+            ['Micro','10','700','ป้าย badge สถานะ','ใกล้หมด'],
+          ];
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}},
+              this.card([
+                h('div',{style:{display:'flex',alignItems:'baseline',justifyContent:'space-between',marginBottom:14}},
+                  h('span',{style:{fontSize:64,fontWeight:700,fontFamily:"'Inter',sans-serif",color:C.pri,lineHeight:1}},'Aa'),
+                  this.codePill('Inter')),
+                h('div',{style:{fontSize:15,fontWeight:700,color:C.txDk,marginBottom:4}},'Inter'),
+                h('div',{style:{fontSize:12.5,color:C.txSb,marginBottom:12,lineHeight:1.5}},'ภาษาอังกฤษและตัวเลขทั้งหมด · ตัวเลขเงิน SKU วันที่'),
+                h('div',{style:{fontFamily:"'Inter',sans-serif",fontSize:19,color:C.txMd,letterSpacing:'0.01em'}},'฿ 0123456789 SKU'),
+                h('div',{style:{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}},['400','500','600','700','800'].map(w=>h('span',{key:w,style:{fontFamily:"'Inter'",fontWeight:Number(w),fontSize:13,color:C.txDk,background:C.bg,borderRadius:6,padding:'4px 10px'}},w)))
+              ]),
+              this.card([
+                h('div',{style:{display:'flex',alignItems:'baseline',justifyContent:'space-between',marginBottom:14}},
+                  h('span',{style:{fontSize:64,fontWeight:700,fontFamily:"'Anuphan',sans-serif",color:C.pri,lineHeight:1}},'กข'),
+                  this.codePill('Anuphan')),
+                h('div',{style:{fontSize:15,fontWeight:700,color:C.txDk,marginBottom:4}},'Anuphan'),
+                h('div',{style:{fontSize:12.5,color:C.txSb,marginBottom:12,lineHeight:1.5}},'ภาษาไทยทั้งหมด · อ่านง่าย เหมาะกับหน้าจอแดชบอร์ด'),
+                h('div',{style:{fontFamily:"'Anuphan',sans-serif",fontSize:19,color:C.txMd}},'จัดการคลังสินค้าอย่างชาญฉลาด'),
+                h('div',{style:{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}},['300','400','500','600','700'].map(w=>h('span',{key:w,style:{fontFamily:"'Anuphan'",fontWeight:Number(w),fontSize:13,color:C.txDk,background:C.bg,borderRadius:6,padding:'4px 10px'}},w)))
+              ])
+            ),
+            this.card([
+              this.subTitle('Type Scale · ลำดับขนาด'),
+              h('div',{style:{display:'flex',flexDirection:'column'}},
+                ...scale.map((r,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:20,padding:'13px 0',borderBottom:i<scale.length-1?`1px solid ${C.border}`:'none'}},
+                  h('div',{style:{width:90,flexShrink:0}}, h('div',{style:{fontSize:12.5,fontWeight:700,color:C.txDk}},r[0]), h('span',{style:{fontFamily:this.mono,fontSize:11,color:C.txSb}},r[1]+'px · '+r[2])),
+                  h('div',{style:{flex:1,fontSize:Number(r[1]),fontWeight:Number(r[2]),color:C.txDk,fontFamily:"'Inter','Anuphan',sans-serif",lineHeight:1.2,overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}},r[4]),
+                  h('div',{style:{width:220,flexShrink:0,fontSize:11.5,color:C.txSb,textAlign:'right'}},r[3]))))
+            ])
+          );
+        }
+
+        /* ─── 03 ICONS ─── */
+        HUGE = {dashboard:'GridView',box:'PackageOpen',packageIn:'PackageAdd',packageOut:'PackageRemove',chart:'ChartLineData01',users:'UserGroup',settings:'Settings01',search:'Search01',filter:'FilterHorizontal',plus:'Add01',edit:'Edit02',trash:'Delete02',download:'Download04',alertTriangle:'Alert01',chevronDown:'ArrowDown01',chevronL:'ArrowLeft01',chevronR:'ArrowRight01',x:'Cancel01',menu:'Menu01',bell:'Notification03',calendar:'Calendar03',history:'Time04',mail:'Mail01',user:'User',lock:'SquareLock02',eye:'View',eyeOff:'ViewOff',checkCircle:'CheckmarkCircle02',xCircle:'CancelCircle',login:'Login03',logout:'Logout03',sun:'Sun03',moon:'Moon02'};
+
+        renderIcons(){
+          const h=React.createElement; const C=this.C;
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            this.card([
+              h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}},
+                h('div',{style:{display:'flex',alignItems:'center',gap:9}},
+                  h('span',{style:{width:9,height:9,borderRadius:'50%',background:C.green,display:'block'}}),
+                  h('span',{style:{fontSize:13,fontWeight:700,color:C.txDk}},'@hugeicons/core-free-icons'),
+                  h('span',{style:{fontSize:12,color:C.txSb}},'· Stroke Rounded · 33 ไอคอนที่ใช้')),
+                h('span',{style:{fontFamily:this.mono,fontSize:11,color:C.txMd,background:C.bg,borderRadius:7,padding:'4px 10px'}},'24×24 · stroke 1.5')),
+              h('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:10}},
+                ...this.iconNames.map(n=>h('div',{key:n,style:{display:'flex',flexDirection:'column',alignItems:'center',gap:7,padding:'14px 4px 10px',borderRadius:11,background:C.bg,border:`1px solid ${C.border}`}},
+                  this.ic(n,26,C.pri,1.5),
+                  h('span',{style:{fontFamily:this.mono,fontSize:10,fontWeight:600,color:C.txDk,textAlign:'center',wordBreak:'break-word',lineHeight:1.25}},this.HUGE[n]||n),
+                  h('span',{style:{fontSize:9,color:C.txSb,textAlign:'center'}},n))))
+            ]),
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}},
+              this.card([
+                this.subTitle('Sizes · ขนาดที่ใช้'),
+                h('div',{style:{display:'flex',alignItems:'flex-end',gap:26,padding:'4px 0'}},
+                  ...[['13','badge'],['17','inline'],['20','list'],['22','nav'],['26','tile'],['34','feature']].map((s,i)=>h('div',{key:i,style:{display:'flex',flexDirection:'column',alignItems:'center',gap:8}},
+                    this.ic('checkCircle',Number(s[0]),C.pri,1.5),
+                    h('span',{style:{fontSize:11,color:C.txDk,fontWeight:600}},s[0]+'px'),
+                    h('span',{style:{fontSize:10,color:C.txSb}},s[1]))))
+              ]),
+              this.card([
+                this.subTitle('Color Use · การใช้สีกับไอคอน'),
+                h('div',{style:{display:'flex',gap:14,flexWrap:'wrap'}},
+                  ...[['Primary',C.pri,C.priLt],['Success',C.aGr,C.aBg],['Warning',C.pGr,C.pBg],['Error',C.lRd,C.lBg],['Info',C.blueDk,C.cyBg]].map((s,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:10}},
+                    h('div',{style:{width:44,height:44,borderRadius:12,background:s[2],display:'flex',alignItems:'center',justifyContent:'center'}},this.ic('box',21,s[1],1.5)),
+                    h('span',{style:{fontSize:12.5,color:C.txMd,fontWeight:600}},s[0]))))
+              ])
+            )
+          );
+        }
+
+        /* ─── 04 BUTTONS ─── */
+        btnSpec(label, el, code){
+          const h=React.createElement; const C=this.C;
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:10}},
+            h('div',{style:{fontSize:12,fontWeight:700,color:C.txMd}},label),
+            h('div',{style:{display:'flex',alignItems:'center',minHeight:50}},el),
+            code?h('span',{style:{fontFamily:this.mono,fontSize:10.5,color:C.txSb,lineHeight:1.4}},code):null);
+        }
+        renderButtons(){
+          const h=React.createElement; const C=this.C; const bf="'Inter','Anuphan',sans-serif";
+          const primary=h('button',{style:{background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:14,padding:'14px 26px',fontSize:15,fontWeight:700,cursor:'pointer',fontFamily:bf,display:'flex',alignItems:'center',gap:9,boxShadow:'0 4px 20px rgba(255,132,186,0.35)'}},this.ic('login',19,'#fff',2),'เข้าสู่ระบบ');
+          const loading=h('button',{style:{background:'rgba(255,132,186,0.55)',color:'#fff',border:'none',borderRadius:14,padding:'14px 26px',fontSize:15,fontWeight:700,fontFamily:bf,display:'flex',alignItems:'center',gap:10}},h('div',{style:{width:19,height:19,border:'2px solid rgba(255,255,255,0.35)',borderTopColor:'#fff',borderRadius:'50%',animation:'spin 0.7s linear infinite'}}),'กำลังโหลด...');
+          const secondary=h('button',{style:{background:C.card,color:C.priDk,border:`1.5px solid ${C.pri}`,borderRadius:14,padding:'13px 24px',fontSize:14,fontWeight:700,cursor:'pointer',fontFamily:bf,display:'flex',alignItems:'center',gap:7}},this.ic('plus',18,C.priDk,2),'เพิ่มสินค้า');
+          const danger=h('button',{style:{background:C.lBg,color:C.lRd,border:'none',borderRadius:14,padding:'13px 24px',fontSize:14,fontWeight:700,cursor:'pointer',fontFamily:bf,display:'flex',alignItems:'center',gap:8}},this.ic('trash',19,C.lRd,2),'ลบสินค้า');
+          const ghost=h('button',{style:{background:'transparent',color:C.txMd,border:`1.5px solid ${C.border}`,borderRadius:14,padding:'13px 24px',fontSize:14,fontWeight:600,cursor:'pointer',fontFamily:bf,display:'flex',alignItems:'center',gap:8}},this.ic('download',18,C.txMd,1.8),'Export CSV');
+          const chip=h('button',{style:{background:'none',border:`1.5px dashed ${C.border}`,borderRadius:13,padding:'12px 22px',display:'flex',alignItems:'center',gap:7,cursor:'pointer',color:C.priDk,fontSize:13,fontWeight:600,fontFamily:bf}},this.ic('plus',17,C.priDk,2),'เพิ่มหมวดหมู่');
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            this.card([
+              this.subTitle('Primary, Secondary & States'),
+              h('div',{style:{display:'flex',gap:40,flexWrap:'wrap',rowGap:24}},
+                this.btnSpec('Primary · ปุ่มหลัก',primary,'gradient 135° · radius 14 · 700'),
+                this.btnSpec('Loading · กำลังโหลด',loading,'opacity 0.55 + spinner'),
+                this.btnSpec('Secondary · ปุ่มรอง',secondary,'outline 1.5px · priDk'),
+                this.btnSpec('Destructive · ทำลาย',danger,'bg #FDE7E8 · text #E5484D'),
+                this.btnSpec('Ghost · เสริม',ghost,'transparent · border'))
+            ]),
+            this.card([
+              this.subTitle('Icon & Dashed Buttons'),
+              h('div',{style:{display:'flex',gap:40,flexWrap:'wrap',rowGap:20,alignItems:'flex-start'}},
+                this.btnSpec('Bell · ปุ่มไอคอน',h('div',{style:{position:'relative',width:42,height:42,borderRadius:12,background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',display:'flex',alignItems:'center',justifyContent:'center'}},this.ic('bell',20,'#fff',1.9),h('span',{style:{position:'absolute',top:9,right:10,width:8,height:8,borderRadius:'50%',background:C.yellow,border:'1.5px solid #E85D96'}})),'40px · radius 12'),
+                this.btnSpec('Dashed · เพิ่มหมวดหมู่',chip,'dashed border'),
+                this.btnSpec('Row action · แก้ไข/ลบ',h('div',{style:{display:'flex',gap:6}},h('button',{style:{width:32,height:32,borderRadius:9,border:'none',background:C.priLt,color:C.priDk,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}},this.ic('edit',15,C.priDk,1.8)),h('button',{style:{width:32,height:32,borderRadius:9,border:'none',background:C.lBg,color:C.lRd,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}},this.ic('trash',15,C.lRd,1.8))),'32px square · radius 9'))
+            ])
+          );
+        }
+
+        /* ─── 05 FORMS ─── */
+        renderForms(){
+          const h=React.createElement; const C=this.C; const bf="'Inter','Anuphan',sans-serif";
+          const field=(icon,val,err,label)=>h('div',{},
+            h('div',{style:{fontSize:13,fontWeight:600,color:C.txDk,marginBottom:6}},label),
+            h('div',{style:{background:C.card,border:`1.5px solid ${err?C.lRd:C.border}`,borderRadius:12,padding:'11px 14px',display:'flex',alignItems:'center',gap:8}},
+              this.ic(icon,18,C.txSb),
+              h('span',{style:{flex:1,fontSize:15,color:val?C.txDk:C.txSb,fontFamily:bf}},val||'พิมพ์ข้อความ...')),
+            err?h('div',{style:{fontSize:11,color:C.lRd,marginTop:5,display:'flex',alignItems:'center',gap:5}},this.ic('xCircle',13,C.lRd,2),'รหัสผ่านไม่ตรงกัน'):null);
+          const sw=(on)=>h('div',{style:{width:46,height:27,borderRadius:20,background:on?C.pri:C.border,position:'relative',flexShrink:0}},h('div',{style:{position:'absolute',top:3,left:on?22:3,width:21,height:21,borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.3)'}}));
+          const chip=(label,active)=>h('span',{style:{background:active?C.pri:C.card,color:active?'#fff':C.txMd,border:`1.5px solid ${active?C.pri:C.border}`,borderRadius:20,padding:'6px 15px',fontSize:12,fontWeight:active?700:400,fontFamily:bf}},label);
+          const badge=(label,bg,tx,dot)=>h('span',{style:{display:'inline-flex',alignItems:'center',gap:6,background:bg,color:tx,fontSize:11,fontWeight:700,padding:'4px 12px',borderRadius:20}},dot?h('span',{style:{width:7,height:7,borderRadius:'50%',background:dot,display:'block'}}):null,label);
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}},
+              this.card([ this.subTitle('Text Input · ช่องกรอก'), h('div',{style:{display:'flex',flexDirection:'column',gap:16}}, field('mail','you@example.com',false,'อีเมล'), field('lock','',true,'ยืนยันรหัสผ่าน')) ]),
+              this.card([
+                this.subTitle('Toggle & Checkbox'),
+                h('div',{style:{display:'flex',flexDirection:'column',gap:16}},
+                  h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between'}},h('span',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},'แจ้งเตือนสินค้าใกล้หมด'),sw(true)),
+                  h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between'}},h('span',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},'โหมดมืด'),sw(false)),
+                  h('div',{style:{display:'flex',alignItems:'center',gap:10,paddingTop:4}},
+                    h('div',{style:{width:22,height:22,borderRadius:7,border:`1.5px solid ${C.pri}`,background:C.pri,display:'flex',alignItems:'center',justifyContent:'center'}},this.ic('checkCircle',15,'#fff',2.4)),
+                    h('span',{style:{fontSize:12.5,color:C.txMd}},'จดจำการเข้าสู่ระบบ')))
+              ])
+            ),
+            this.card([
+              this.subTitle('Segmented, Filter Chips & Stock Badges'),
+              h('div',{style:{display:'flex',flexDirection:'column',gap:16}},
+                h('div',{style:{display:'flex',alignItems:'center',gap:28,flexWrap:'wrap'}},
+                  h('div',{style:{display:'flex',background:C.bg,borderRadius:20,padding:3}},
+                    h('span',{style:{fontSize:11,fontWeight:700,padding:'5px 13px',borderRadius:16,background:C.pri,color:'#fff'}},'รับเข้า'),
+                    h('span',{style:{fontSize:11,fontWeight:700,padding:'5px 13px',borderRadius:16,color:C.txSb}},'เบิกจ่าย')),
+                  h('div',{style:{display:'flex',gap:8}}, chip('ทั้งหมด',true), chip('เครื่องดื่ม',false), chip('เครื่องเขียน',false), chip('อุปกรณ์ IT',false))),
+                h('div',{style:{display:'flex',gap:10,flexWrap:'wrap'}}, badge('ปกติ',C.aBg,C.aTx,C.aGr), badge('ใกล้หมด',C.pBg,C.pTx,C.pGr), badge('หมดสต็อก',C.lBg,C.lTx,C.lRd)))
+            ])
+          );
+        }
+
+        /* ─── 06 SURFACES & BADGES ─── */
+        badge(label,bg,tx,dot){
+          const h=React.createElement;
+          return h('span',{style:{display:'inline-flex',alignItems:'center',gap:6,background:bg,color:tx,fontSize:11,fontWeight:700,padding:'4px 12px',borderRadius:20}},dot?h('span',{style:{width:7,height:7,borderRadius:'50%',background:dot,display:'block'}}):null,label);
+        }
+        renderSurfaces(){
+          const h=React.createElement; const C=this.C;
+          const statCard=h('div',{style:{background:C.card,borderRadius:16,padding:18,border:`1px solid ${C.border}`,boxShadow:'0 2px 12px rgba(255,132,186,0.06)'}},
+            h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}},
+              h('div',{style:{width:38,height:38,borderRadius:11,background:C.priLt,display:'flex',alignItems:'center',justifyContent:'center'}},this.ic('box',19,C.priDk,1.8)),
+              h('span',{style:{fontSize:11,color:C.txSb,fontWeight:600}},'รวม')),
+            h('div',{style:{fontSize:12.5,color:C.txMd,marginBottom:4}},'สินค้าทั้งหมด'),
+            h('div',{style:{fontSize:26,fontWeight:800,color:C.txDk}},'7 รายการ'));
+          const tableRow=h('div',{style:{display:'grid',gridTemplateColumns:'110px 1fr 90px 90px',alignItems:'center',padding:'12px 16px',borderBottom:`1px solid ${C.border}`,fontSize:13}},
+            h('span',{style:{fontFamily:this.mono,fontSize:11.5,color:C.txSb}},'SKU-1002'),
+            h('div',{},h('div',{style:{fontWeight:600,color:C.txDk}},'กระดาษ A4 80 แกรม'),h('div',{style:{fontSize:11,color:C.txSb}},'เครื่องเขียน')),
+            h('span',{style:{fontWeight:700,color:C.txDk}},'38'),
+            this.badge('ใกล้หมด',C.pBg,C.pTx,C.pGr));
+          const heroCard=h('div',{style:{background:'linear-gradient(150deg,#FFA8CB 0%,#FF84BA 55%,#F0568F 100%)',borderRadius:20,padding:18,boxShadow:'0 8px 28px rgba(255,132,186,0.35)',position:'relative',overflow:'hidden'}},
+            h('div',{style:{position:'absolute',right:-16,top:-16,width:100,height:100,borderRadius:'50%',background:'rgba(255,255,255,0.14)'}}),
+            h('div',{style:{position:'relative',zIndex:1}},
+              h('div',{style:{color:'rgba(255,255,255,0.75)',fontSize:11,fontWeight:600,marginBottom:8}},'มูลค่าสต็อกคงเหลือ'),
+              h('div',{style:{color:'#fff',fontSize:28,fontWeight:800,marginBottom:14}},'฿906,430'),
+              h('div',{style:{background:'rgba(255,255,255,0.16)',borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:8}},
+                this.ic('chart',16,'#fff',1.8),
+                h('span',{style:{color:'#fff',fontSize:12,fontWeight:600}},'+3.2% จากสัปดาห์ก่อน'))));
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18,alignItems:'start'}},
+              this.card([ this.subTitle('Stat Card · การ์ดสรุป'), statCard ]),
+              this.card([ this.subTitle('Gradient Hero · การ์ดเด่น'), heroCard ])
+            ),
+            this.card([
+              this.subTitle('Table Row · แถวตารางสินค้า'),
+              h('div',{style:{borderRadius:14,border:`1px solid ${C.border}`,overflow:'hidden'}}, tableRow)
+            ]),
+            this.card([
+              this.subTitle('Status Badges · ป้ายสถานะสต็อก'),
+              h('div',{style:{display:'flex',gap:10,flexWrap:'wrap'}},this.badge('ปกติ',C.aBg,C.aTx,C.aGr),this.badge('ใกล้หมด',C.pBg,C.pTx,C.pGr),this.badge('หมดสต็อก',C.lBg,C.lTx,C.lRd),this.badge('รับเข้า',C.cyBg,C.cyTx,C.blueDk),this.badge('เบิกจ่าย',C.priLt,C.priDk,C.pri))
+            ])
+          );
+        }
+
+        /* ─── 07 TOKENS ─── */
+        renderTokens(){
+          const h=React.createElement; const C=this.C;
+          const radii=[['10','chip / icon box'],['12','input / inner'],['14','button / card'],['16','card'],['20','badge / pill'],['28','sheet / modal']];
+          const shadows=[['Card','0 2px 12px rgba(255,132,186,0.08)'],['Elevated','0 8px 24px rgba(255,132,186,0.16)'],['Button','0 4px 20px rgba(255,132,186,0.35)'],['Modal','0 32px 80px rgba(43,34,48,0.35)']];
+          const spaces=[['4','xs'],['6','sm'],['8','base gap'],['12','gutter'],['14','card pad'],['16','section'],['24','block']];
+          return h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+            this.card([
+              this.subTitle('Border Radius · มุมโค้ง'),
+              h('div',{style:{display:'flex',gap:20,flexWrap:'wrap'}},
+                ...radii.map((r,i)=>h('div',{key:i,style:{display:'flex',flexDirection:'column',alignItems:'center',gap:8}},
+                  h('div',{style:{width:64,height:64,background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',borderRadius:Number(r[0])}}),
+                  h('span',{style:{fontFamily:this.mono,fontSize:12,fontWeight:600,color:C.txDk}},r[0]+'px'),
+                  h('span',{style:{fontSize:10.5,color:C.txSb}},r[1]))))
+            ]),
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}},
+              this.card([
+                this.subTitle('Elevation · เงา'),
+                h('div',{style:{display:'flex',flexDirection:'column',gap:18,padding:'4px 0'}},
+                  ...shadows.map((s,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:16}},
+                    h('div',{style:{width:54,height:38,background:C.card,borderRadius:10,boxShadow:s[1],flexShrink:0}}),
+                    h('div',{},h('div',{style:{fontSize:12.5,fontWeight:700,color:C.txDk}},s[0]),h('span',{style:{fontFamily:this.mono,fontSize:10,color:C.txSb}},s[1])))))
+              ]),
+              this.card([
+                this.subTitle('Spacing · ระยะห่าง'),
+                h('div',{style:{display:'flex',flexDirection:'column',gap:11,padding:'4px 0'}},
+                  ...spaces.map((s,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:14}},
+                    h('div',{style:{width:Number(s[0])*2,height:14,background:C.blue,borderRadius:3,flexShrink:0}}),
+                    h('span',{style:{fontFamily:this.mono,fontSize:12,fontWeight:600,color:C.txDk,width:42}},s[0]+'px'),
+                    h('span',{style:{fontSize:11.5,color:C.txSb}},s[1]))))
+              ])
+            )
+          );
+        }
+
+        renderVals(){
+          return {
+            coverChips: this.renderCoverChips(),
+            colorsBlock: this.renderColors(),
+            typeBlock: this.renderType(),
+            iconsBlock: this.renderIcons(),
+            buttonsBlock: this.renderButtons(),
+            formsBlock: this.renderForms(),
+            surfacesBlock: this.renderSurfaces(),
+            tokensBlock: this.renderTokens(),
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

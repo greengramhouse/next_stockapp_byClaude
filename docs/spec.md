@@ -127,43 +127,43 @@ model StockTransaction {
 
 ### F1 — จัดการสินค้า (Product CRUD)
 
-- [ ] เพิ่มสินค้าใหม่ได้ครบทุก field
-- [ ] **AC:** ถ้ากรอก SKU ซ้ำกับที่มีอยู่ → ระบบปฏิเสธและแสดง error ชัดเจน
-- [ ] แก้ไข/ลบสินค้าได้
-- [ ] **AC:** ราคา (`price`) และ `quantity`, `reorderPoint` ต้องเป็นค่าที่ไม่ติดลบ
-- [ ] ค้นหาสินค้าจากชื่อ/SKU และกรองตามหมวดหมู่ได้
+- [x] เพิ่มสินค้าใหม่ได้ครบทุก field
+- [x] **AC:** ถ้ากรอก SKU ซ้ำกับที่มีอยู่ → ระบบปฏิเสธและแสดง error ชัดเจน
+- [x] แก้ไข/ลบสินค้าได้
+- [x] **AC:** ราคา (`price`) และ `quantity`, `reorderPoint` ต้องเป็นค่าที่ไม่ติดลบ
+- [x] ค้นหาสินค้าจากชื่อ/SKU และกรองตามหมวดหมู่ได้
 
 ### F2 — รับสินค้าเข้าคลัง (Stock In)
 
-- [ ] เลือกสินค้า ระบุจำนวน และหมายเหตุ แล้วบันทึกได้
-- [ ] **AC:** เมื่อบันทึก → `Product.quantity` เพิ่มขึ้นตามจำนวน และมี `StockTransaction (type=IN)` ถูกสร้าง (ภายใน transaction เดียว)
-- [ ] **AC:** จำนวนที่รับเข้าต้อง > 0
+- [x] เลือกสินค้า ระบุจำนวน และหมายเหตุ แล้วบันทึกได้
+- [x] **AC:** เมื่อบันทึก → `Product.quantity` เพิ่มขึ้นตามจำนวน และมี `StockTransaction (type=IN)` ถูกสร้าง (ภายใน transaction เดียว)
+- [x] **AC:** จำนวนที่รับเข้าต้อง > 0
 
 ### F3 — เบิกจ่ายสินค้า (Stock Out)
 
-- [ ] เลือกสินค้า ระบุจำนวน แล้วเบิกได้
-- [ ] **AC:** ถ้าจำนวนที่เบิก > `quantity` ที่มี → **ปฏิเสธ** และแจ้งว่าของไม่พอ (ไม่มีการเปลี่ยนแปลงข้อมูลใด ๆ)
-- [ ] **AC:** การกันเบิกเกินทำแบบ atomic ด้วย `prisma.$transaction` — ป้องกัน race condition เมื่อเบิกพร้อมกัน
-- [ ] **AC:** เบิกสำเร็จ → `quantity` ลดลง + มี `StockTransaction (type=OUT)`
+- [x] เลือกสินค้า ระบุจำนวน แล้วเบิกได้
+- [x] **AC:** ถ้าจำนวนที่เบิก > `quantity` ที่มี → **ปฏิเสธ** และแจ้งว่าของไม่พอ (ไม่มีการเปลี่ยนแปลงข้อมูลใด ๆ)
+- [x] **AC:** การกันเบิกเกินทำแบบ atomic ด้วย `prisma.$transaction` — ป้องกัน race condition เมื่อเบิกพร้อมกัน
+- [x] **AC:** เบิกสำเร็จ → `quantity` ลดลง + มี `StockTransaction (type=OUT)`
 
 ### F4 — Dashboard + แจ้งเตือนใกล้หมด
 
-- [ ] แสดงการ์ดสรุป: จำนวนสินค้าทั้งหมด, มูลค่าสต็อกรวม (Σ `quantity × price`), จำนวนรายการใกล้หมด
-- [ ] **AC:** สินค้าที่ `quantity <= reorderPoint` ต้องปรากฏในรายการ "ใกล้หมด" พร้อม badge เตือน
-- [ ] แสดงรายการเคลื่อนไหวล่าสุด
+- [x] แสดงการ์ดสรุป: จำนวนสินค้าทั้งหมด, มูลค่าสต็อกรวม (Σ `quantity × price`), จำนวนรายการใกล้หมด
+- [x] **AC:** สินค้าที่ `quantity <= reorderPoint` ต้องปรากฏในรายการ "ใกล้หมด" พร้อม badge เตือน
+- [x] แสดงรายการเคลื่อนไหวล่าสุด
 
 ### F5 — ประวัติการเคลื่อนไหว (Transaction History)
 
-- [ ] แสดงรายการ StockTransaction ทั้งหมด เรียงตามเวลาล่าสุด
-- [ ] กรองตามสินค้า / ประเภท (IN/OUT) / ช่วงเวลาได้
+- [x] แสดงรายการ StockTransaction ทั้งหมด เรียงตามเวลาล่าสุด
+- [x] กรองตามสินค้า / ประเภท (IN/OUT) / ช่วงเวลาได้
 
 ### F6 — Export CSV
 
-- [ ] Export รายการสินค้า และประวัติการเคลื่อนไหวเป็นไฟล์ CSV (เปิดใน Excel ได้)
+- [x] Export รายการสินค้า และประวัติการเคลื่อนไหวเป็นไฟล์ CSV (เปิดใน Excel ได้)
 
 ### F7 — Seed ข้อมูลตัวอย่าง
 
-- [ ] มีสคริปต์ seed สร้างสินค้า SKU-1001 ถึง SKU-1007 พร้อมข้อมูลเคลื่อนไหวตัวอย่าง
+- [x] มีสคริปต์ seed สร้างสินค้า SKU-1001 ถึง SKU-1007 พร้อมข้อมูลเคลื่อนไหวตัวอย่าง
 
 ---
 
@@ -182,13 +182,13 @@ model StockTransaction {
 
 ### ⚙️ Phase 2 — Core Features (วันที่ 2)
 
-- [ ] CRUD สินค้าครบวงจร (Create / Read / Update / Delete) + validation (SKU ซ้ำ, ค่าติดลบ)
-- [ ] หน้ารายการสินค้า + ค้นหา/กรองหมวดหมู่
-- [ ] Stock In — เพิ่ม quantity + บันทึก transaction ใน `prisma.$transaction`
-- [ ] Stock Out — **กันเบิกเกินด้วย `prisma.$transaction`** (atomic guard)
-- [ ] Dashboard — การ์ดสรุป + รายการสินค้าใกล้หมด (`quantity <= reorderPoint`)
-- [ ] หน้าประวัติการเคลื่อนไหว + Export CSV
-- [ ] Custom Slash Commands สำหรับงานที่ทำบ่อย (เช่น `/add-product`, `/migrate`, `/seed`)
+- [x] CRUD สินค้าครบวงจร (Create / Read / Update / Delete) + validation (SKU ซ้ำ, ค่าติดลบ)
+- [x] หน้ารายการสินค้า + ค้นหา/กรองหมวดหมู่
+- [x] Stock In — เพิ่ม quantity + บันทึก transaction ใน `prisma.$transaction`
+- [x] Stock Out — **กันเบิกเกินด้วย `prisma.$transaction`** (atomic guard)
+- [x] Dashboard — การ์ดสรุป + รายการสินค้าใกล้หมด (`quantity <= reorderPoint`)
+- [x] หน้าประวัติการเคลื่อนไหว + Export CSV
+- [x] Custom Slash Commands สำหรับงานที่ทำบ่อย (เช่น `/add-product`, `/migrate`, `/seed`)
 
 ### 🤖 Phase 3 — Agentic Quality (วันที่ 3)
 

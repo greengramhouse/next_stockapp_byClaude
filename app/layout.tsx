@@ -1,21 +1,27 @@
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Inter, Anuphan } from "next/font/google"
 import "./globals.css"
 
-const geistSans = Geist({
-  variable: "--font-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 })
 
-const geistMono = Geist_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
+const anuphan = Anuphan({
+  variable: "--font-anuphan",
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
 })
 
 export const metadata: Metadata = {
-  title: "StockApp",
-  description: "ระบบคลังสินค้าเบิกจ่าย",
+  title: "Green Gram Stock — ระบบคลังสินค้าเบิกจ่าย",
+  description:
+    "ระบบคลังสินค้าเบิกจ่ายภายในองค์กร — จัดการสินค้า รับเข้า เบิกจ่าย พร้อมแจ้งเตือนใกล้หมด",
 }
+
+// รันก่อน hydrate เพื่อกันจอกระพริบ (FOUC) ตอนสลับ dark/light
+const themeInit = `(function(){try{var t=localStorage.getItem('gg-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`
 
 export default function RootLayout({
   children,
@@ -24,10 +30,14 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="th"
+      suppressHydrationWarning
+      className={`${inter.variable} ${anuphan.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
+      <body className="min-h-full">{children}</body>
     </html>
   )
 }

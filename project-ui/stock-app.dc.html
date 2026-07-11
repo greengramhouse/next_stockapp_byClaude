@@ -1,0 +1,618 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          @keyframes spin {
+            to {
+              transform: rotate(360deg);
+            }
+          }
+          body {
+            margin: 0;
+            font-family: "Inter", "Anuphan", sans-serif;
+          }
+          ::selection {
+            background: #ffd3e7;
+          }
+        </style>
+      </helmet>
+
+      {{ screen }}
+    </x-dc>
+    <script type="text/x-dc" data-dc-script>
+      class Component extends DCLogic {
+        state = {
+          view: 'login',            // login | register | forgot | app
+          dark: false,
+          page: 'dashboard',        // dashboard | products | stockin | stockout | history
+          productModal: null,       // null | 'new' | product object (edit)
+          showPwd: false,
+          stockForm: { productId: 1, qty: 1, note: '' },
+          toast: null,
+          width: typeof window!=='undefined' ? window.innerWidth : 1440,
+          sidebarCollapsed: false,  // desktop icon-only toggle
+          mobileNavOpen: false,     // mobile/tablet drawer toggle
+          userMenuOpen: false,
+        };
+
+        componentDidMount(){
+          this._onResize = () => this.setState({width: window.innerWidth});
+          window.addEventListener('resize', this._onResize);
+        }
+        componentWillUnmount(){
+          window.removeEventListener('resize', this._onResize);
+        }
+        isMobile(){ return this.state.width < 640; }
+        isTablet(){ return this.state.width >= 640 && this.state.width < 1024; }
+        isCompact(){ return this.state.width < 1024; } // mobile or tablet — sidebar becomes drawer
+        cols(desktop, tablet, mobile){
+          if(this.isMobile()) return mobile || tablet || '1fr';
+          if(this.isTablet()) return tablet || desktop;
+          return desktop;
+        }
+
+        L = {
+          bg:'#FFF8FA', bgAlt:'#FFF1F6', card:'#FFFFFF', border:'#F3D9E4',
+          txDk:'#2B2230', txMd:'#6B5F68', txSb:'#9C8F97',
+          pri:'#FF84BA', priDk:'#E85D96', priLt:'#FFE3F0', priDeep:'#F0568F',
+          green:'#4FAF82', yellow:'#FFC94D', blue:'#6EC3E8',
+          aGr:'#1F9D63', aBg:'#DFF6EA', aTx:'#146239',
+          pGr:'#D97706', pBg:'#FFF3D6', pTx:'#8A5D00',
+          lRd:'#E5484D', lBg:'#FDE7E8', lTx:'#99201F',
+          cyBg:'#E5F4FB', cyTx:'#1B5E82',
+          sidebar:'#2B2230', sidebarAlt:'#211A26', sidebarBorder:'rgba(255,255,255,0.08)', sidebarTx:'rgba(255,255,255,0.6)',
+        };
+        D = {
+          bg:'#1C171F', bgAlt:'#221B24', card:'#2A222C', border:'#453A47',
+          txDk:'#FBF3F7', txMd:'#C9B9C4', txSb:'#8F7F8B',
+          pri:'#FF9CC4', priDk:'#FFB3D4', priLt:'#3D2A34', priDeep:'#FF9CC4',
+          green:'#6FCE9E', yellow:'#FFD873', blue:'#8ED2F0',
+          aGr:'#4FCE8F', aBg:'#1C3327', aTx:'#7FE3AC',
+          pGr:'#FFC94D', pBg:'#3A2E14', pTx:'#FFD873',
+          lRd:'#FF7B76', lBg:'#3A1D1D', lTx:'#FFA39E',
+          cyBg:'#16303D', cyTx:'#8ED2F0',
+          sidebar:'#161119', sidebarAlt:'#0F0C13', sidebarBorder:'rgba(255,255,255,0.06)', sidebarTx:'rgba(255,255,255,0.5)',
+        };
+        get C(){ return this.state.dark ? {...this.L, ...this.D} : this.L; }
+        bf = "'Inter','Anuphan',sans-serif";
+
+        PRODUCTS = [
+          { id:1, sku:'SKU-1001', name:'น้ำดื่ม 600ml (ลัง)', category:'เครื่องดื่ม', unit:'ลัง', quantity:428, reorderPoint:50, price:2000 },
+          { id:2, sku:'SKU-1002', name:'กระดาษ A4 80 แกรม', category:'เครื่องเขียน', unit:'ลัง', quantity:38, reorderPoint:60, price:120 },
+          { id:3, sku:'SKU-1003', name:'หมึกพิมพ์ HP 682 ดำ', category:'อุปกรณ์ IT', unit:'ชิ้น', quantity:0, reorderPoint:10, price:590 },
+          { id:4, sku:'SKU-1004', name:'ถุงมือยาง (กล่อง)', category:'อุปกรณ์ทั่วไป', unit:'กล่อง', quantity:156, reorderPoint:40, price:150 },
+          { id:5, sku:'SKU-1005', name:'เจลแอลกอฮอล์ 5 ลิตร', category:'ของใช้', unit:'แกลลอน', quantity:12, reorderPoint:20, price:600 },
+          { id:6, sku:'SKU-1006', name:'กล่องพัสดุ เบอร์ C', category:'บรรจุภัณฑ์', unit:'ใบ', quantity:890, reorderPoint:200, price:15 },
+          { id:7, sku:'SKU-1007', name:'เทปกาวใส 2 นิ้ว', category:'บรรจุภัณฑ์', unit:'ม้วน', quantity:64, reorderPoint:30, price:30 },
+        ];
+        HISTORY = [
+          { id:1, sku:'SKU-1007', name:'เทปกาวใส 2 นิ้ว', type:'OUT', qty:29, note:'เบิกแผนกบรรจุภัณฑ์', time:'วันนี้ 14:00' },
+          { id:2, sku:'SKU-1005', name:'เจลแอลกอฮอล์ 5 ลิตร', type:'OUT', qty:8, note:'เบิกจุดล้างมือชั้น 1-4', time:'วันนี้ 11:30' },
+          { id:3, sku:'SKU-1004', name:'ถุงมือยาง (กล่อง)', type:'OUT', qty:18, note:'เบิกแผนกผลิต', time:'วันนี้ 11:00' },
+          { id:4, sku:'SKU-1001', name:'น้ำดื่ม 600ml (ลัง)', type:'OUT', qty:80, note:'เบิกห้องประชุมใหญ่วันนี้', time:'วันนี้ 10:30' },
+          { id:5, sku:'SKU-1002', name:'กระดาษ A4 80 แกรม', type:'OUT', qty:50, note:'เบิกผู้จัดการ สมชาย ใจดี, PO-2026-0312', time:'วันนี้ 10:00' },
+          { id:6, sku:'SKU-1006', name:'กล่องพัสดุ เบอร์ C', type:'IN', qty:200, note:'รับเข้าจากซัพพลายเออร์', time:'เมื่อวาน 16:20' },
+          { id:7, sku:'SKU-1003', name:'หมึกพิมพ์ HP 682 ดำ', type:'IN', qty:10, note:'รับเข้ารอบเดือน', time:'เมื่อวาน 09:10' },
+        ];
+
+        ic(name, size, color, sw) {
+          const h = React.createElement;
+          size = size || 24; color = color || 'currentColor'; sw = sw || 1.5;
+          const P = {
+            dashboard: [["rect",{x:3,y:3,width:8,height:8,rx:2.2}],["rect",{x:13,y:3,width:8,height:8,rx:2.2}],["rect",{x:3,y:13,width:8,height:8,rx:2.2}],["rect",{x:13,y:13,width:8,height:8,rx:2.2}]],
+            box: [["path",{d:"M3 8.5L12 4L21 8.5V15.5L12 20L3 15.5V8.5Z"}],["path",{d:"M3 8.5L12 13L21 8.5"}],["path",{d:"M12 13V20"}]],
+            packageIn: [["path",{d:"M3 10.5L12 6.2L21 10.5V17L12 21.3L3 17V10.5Z"}],["path",{d:"M12 2.2V9.5"}],["path",{d:"M9 6.5L12 9.5L15 6.5"}]],
+            packageOut: [["path",{d:"M3 10.5L12 6.2L21 10.5V17L12 21.3L3 17V10.5Z"}],["path",{d:"M12 9.5V2.2"}],["path",{d:"M9 5.2L12 2.2L15 5.2"}]],
+            chart: [["path",{d:"M4 20V10"}],["path",{d:"M10 20V4"}],["path",{d:"M16 20V13"}],["path",{d:"M4 20H20"}]],
+            users: [["path",{d:"M2 20C2 16.7 4.7 14 8 14C11.3 14 14 16.7 14 20"}],["circle",{cx:"8",cy:"8",r:"4"}],["path",{d:"M15 14.5C17.8 15 20 17.3 20 20"}],["path",{d:"M14.5 4.3C16 4.9 17 6.3 17 8C17 9.7 16 11.1 14.5 11.7"}]],
+            settings: [["circle",{cx:"12",cy:"12",r:"3"}],["path",{d:"M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9c.2.6.8 1 1.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1z"}]],
+            search: [["path",{d:"M17 17L21 21"}],["path",{d:"M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"}]],
+            filter: [["path",{d:"M4 5H20"}],["path",{d:"M7 12H17"}],["path",{d:"M10 19H14"}]],
+            plus: [["path",{d:"M12.001 5.00003V19.002"}],["path",{d:"M19.002 12.002L4.99998 12.002"}]],
+            edit: [["path",{d:"M14.0737 3.88545C14.8189 3.07808 15.1915 2.6744 15.5874 2.43893C16.5427 1.87076 17.7191 1.85309 18.6904 2.39232C19.0929 2.6158 19.4769 3.00812 20.245 3.79276C21.0131 4.5774 21.3972 4.96972 21.6159 5.38093C22.1438 6.37312 22.1265 7.57479 21.5703 8.5507C21.3398 8.95516 20.9446 9.33578 20.1543 10.097L10.7506 19.1543C9.25288 20.5969 8.504 21.3182 7.56806 21.6837C6.63212 22.0493 5.6032 22.0224 3.54536 21.9686L3.26538 21.9613C2.63891 21.9449 2.32567 21.9367 2.14359 21.73C1.9615 21.5234 1.98636 21.2043 2.03608 20.5662L2.06308 20.2197C2.20301 18.4235 2.27297 17.5255 2.62371 16.7182C2.97444 15.9109 3.57944 15.2555 4.78943 13.9445L14.0737 3.88545Z"}],["path",{d:"M13 4L20 11"}]],
+            trash: [["path",{d:"M4 7H20"}],["path",{d:"M9 7V4.5C9 3.7 9.7 3 10.5 3H13.5C14.3 3 15 3.7 15 4.5V7"}],["path",{d:"M6 7L6.8 19.2C6.9 20.7 8.1 21.9 9.6 21.9H14.4C15.9 21.9 17.1 20.7 17.2 19.2L18 7"}],["path",{d:"M10 11V17"}],["path",{d:"M14 11V17"}]],
+            download: [["path",{d:"M12 3V15"}],["path",{d:"M7 10L12 15L17 10"}],["path",{d:"M4 19H20"}]],
+            alertTriangle: [["path",{d:"M10.4 3.9L2.6 17.5C2 18.6 2.8 20 4.1 20H19.9C21.2 20 22 18.6 21.4 17.5L13.6 3.9C13 2.8 11 2.8 10.4 3.9Z"}],["path",{d:"M12 9V13.5"}],["path",{d:"M12 16.5H12.01"}]],
+            chevronDown: [["path",{d:"M6 9L12 15L18 9"}]],
+            chevronL: [["path",{d:"M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18"}]],
+            chevronR: [["path",{d:"M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"}]],
+            x: [["path",{d:"M6 6L18 18"}],["path",{d:"M18 6L6 18"}]],
+            menu: [["path",{d:"M4 6H20"}],["path",{d:"M4 12H20"}],["path",{d:"M4 18H20"}]],
+            bell: [["path",{d:"M20 18.5011L18.349 7.93407C17.8603 4.80601 15.166 2.5 12 2.5C8.83398 2.5 6.13971 4.80601 5.65098 7.93407L4 18.5011"}],["path",{d:"M20 18.5C20 16.8431 16.4183 15.5 12 15.5C7.58172 15.5 4 16.8431 4 18.5C4 20.1569 7.58172 21.5 12 21.5C16.4183 21.5 20 20.1569 20 18.5Z"}],["path",{d:"M13 18.5H11"}]],
+            calendar: [["path",{d:"M16 2V6M8 2V6"}],["path",{d:"M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z"}],["path",{d:"M3 10H21"}]],
+            history: [["circle",{cx:"12",cy:"12",r:"10"}],["path",{d:"M9.5 9.5L12.9999 12.9996M16 8L11 13"}]],
+            mail: [["path",{d:"M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6"}],["path",{d:"M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z"}]],
+            user: [["path",{d:"M17 8.5C17 5.73858 14.7614 3.5 12 3.5C9.23858 3.5 7 5.73858 7 8.5C7 11.2614 9.23858 13.5 12 13.5C14.7614 13.5 17 11.2614 17 8.5Z"}],["path",{d:"M19 20.5C19 16.634 15.866 13.5 12 13.5C8.13401 13.5 5 16.634 5 20.5"}]],
+            lock: [["path",{d:"M12 16.5V14.5"}],["path",{d:"M4.2678 18.8447C4.49268 20.515 5.87612 21.8235 7.55965 21.9009C8.97627 21.966 10.4153 22 12 22C13.5847 22 15.0237 21.966 16.4403 21.9009C18.1239 21.8235 19.5073 20.515 19.7322 18.8447C19.8789 17.7547 20 16.6376 20 15.5C20 14.3624 19.8789 13.2453 19.7322 12.1553C19.5073 10.485 18.1239 9.17649 16.4403 9.09909C15.0237 9.03397 13.5847 9 12 9C10.4153 9 8.97627 9.03397 7.55965 9.09909C5.87612 9.17649 4.49268 10.485 4.2678 12.1553C4.12104 13.2453 3.99999 14.3624 3.99999 15.5C3.99999 16.6376 4.12104 17.7547 4.2678 18.8447Z"}],["path",{d:"M7.5 9V6.5C7.5 4.01472 9.51472 2 12 2C14.4853 2 16.5 4.01472 16.5 6.5V9"}]],
+            eye: [["path",{d:"M21.544 11.045C21.848 11.4713 22 11.6845 22 12C22 12.3155 21.848 12.5287 21.544 12.955C20.1779 14.8706 16.6892 19 12 19C7.31078 19 3.8221 14.8706 2.45604 12.955C2.15201 12.5287 2 12.3155 2 12C2 11.6845 2.15201 11.4713 2.45604 11.045C3.8221 9.12944 7.31078 5 12 5C16.6892 5 20.1779 9.12944 21.544 11.045Z"}],["path",{d:"M15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12Z"}]],
+            eyeOff: [["path",{d:"M22 8C22 8 18 14 12 14C6 14 2 8 2 8"}],["path",{d:"M15 13.5L16.5 16"}],["path",{d:"M20 11L22 13"}],["path",{d:"M2 13L4 11"}],["path",{d:"M9 13.5L7.5 16"}]],
+            checkCircle: [["path",{d:"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"}],["path",{d:"M8 12.5L10.5 15L16 9"}]],
+            xCircle: [["path",{d:"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"}],["path",{d:"M14.9994 15L9 9M9.00064 15L15 9"}]],
+            login: [["path",{d:"M6 18C6 18.4644 6 18.6965 6.022 18.8918C6.20482 20.5145 7.48545 21.7952 9.10814 21.978C9.30345 22 9.53562 22 9.99998 22H13C16.2998 22 17.9497 22 18.9749 20.9749C20 19.9498 20 18.2998 20 15L20 8.99998C20 5.70016 20 4.05024 18.9748 3.02512C17.9497 2 16.2998 2 13 2H9.99998C9.53563 2 9.30345 2 9.10814 2.02201C7.48545 2.20483 6.20482 3.48547 6.022 5.10816C6 5.30347 6 5.53565 6 6"}],["path",{d:"M4.07612 11.1183C4 11.3021 4 11.535 4 12.001C4 12.4669 4 12.6999 4.07612 12.8837C4.17761 13.1287 4.37229 13.3234 4.61732 13.4249C4.80109 13.501 5.03406 13.501 5.5 13.501H10.5C10.5002 15.2503 10.511 16.1299 11.0623 16.3858C11.7045 16.6353 12.3999 16.0139 13.7907 14.7711C15.2576 13.4602 15.9912 12.7851 16 11.957C15.9912 11.1289 15.2576 10.4538 13.7907 9.14301C12.3999 7.90018 11.7045 7.27876 11.1249 7.50171C10.5018 7.78844 10.5 8.69318 10.5 10.501H5.5C5.03406 10.501 4.80109 10.501 4.61732 10.5771C4.37229 10.6786 4.17761 10.8733 4.07612 11.1183Z"}]],
+            logout: [["path",{d:"M18 18C18 18.4644 18 18.6965 17.978 18.8918C17.7952 20.5145 16.5145 21.7952 14.8919 21.978C14.6965 22 14.4644 22 14 22H11C7.70017 22 6.05025 22 5.02513 20.9749C4 19.9498 4 18.2998 4 15L4.00001 8.99998C4.00001 5.70016 4.00003 4.05024 5.02514 3.02512C6.05027 2 7.70018 2 11 2H14C14.4644 2 14.6965 2 14.8919 2.02201C16.5145 2.20483 17.7952 3.48547 17.978 5.10816C18 5.30347 18 5.53565 18 6"}],["path",{d:"M8.07612 11.1183C8 11.3021 8 11.535 8 12.001C8 12.4669 8 12.6999 8.07612 12.8837C8.17761 13.1287 8.37229 13.3234 8.61732 13.4249C8.80109 13.501 9.03406 13.501 9.5 13.501H14.5C14.5002 15.2503 14.511 16.1299 15.0623 16.3858C15.7045 16.6353 16.3999 16.0139 17.7907 14.7711C19.2576 13.4602 19.9912 12.7851 20 11.957C19.9912 11.1289 19.2576 10.4538 17.7907 9.14301C16.3999 7.90018 15.7045 7.27876 15.1249 7.50171C14.5018 7.78844 14.5 8.69318 14.5 10.501H9.5C9.03406 10.501 8.80109 10.501 8.61732 10.5771C8.37229 10.6786 8.17761 10.8733 8.07612 11.1183Z"}]],
+            sun: [["path",{d:"M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z"}],["path",{d:"M12 2V3.5M12 20.5V22M19.0708 19.0713L18.0101 18.0106M5.98926 5.98926L4.9286 4.9286M22 12H20.5M3.5 12H2M19.0713 4.92871L18.0106 5.98937M5.98975 18.0107L4.92909 19.0714"}]],
+            moon: [["path",{d:"M21.5 14.0784C20.3003 14.7189 18.9301 15.0821 17.4751 15.0821C12.7491 15.0821 8.91792 11.2509 8.91792 6.52485C8.91792 5.06986 9.28105 3.69968 9.92163 2.5C5.66765 3.49698 2.5 7.31513 2.5 11.8731C2.5 17.1899 6.8101 21.5 12.1269 21.5C16.6849 21.5 20.503 18.3324 21.5 14.0784Z"}]],
+          };
+          return h('svg', {viewBox:'0 0 24 24', width:size, height:size, fill:'none', stroke:color, strokeWidth:sw, strokeLinecap:'round', strokeLinejoin:'round', style:{display:'block',flexShrink:0}},
+            ...(P[name]||[]).map((p,i) => h(p[0], {key:i, ...p[1]})));
+        }
+
+        toast(msg, kind){ this.setState({toast:{msg,kind:kind||'success'}}); setTimeout(()=>this.setState({toast:null}), 2600); }
+
+        /* ─────────────── AUTH SHELL ─────────────── */
+        authShell(rightContent){
+          const h = React.createElement; const C = this.C;
+          const hidePanel = this.isMobile();
+          const panelPad = this.isTablet() ? '40px 40px' : (this.isMobile() ? '28px 24px' : '56px 64px');
+          return h('div',{style:{minHeight:'100vh',display:'flex',flexDirection:hidePanel?'column':'row',background:C.bg,fontFamily:this.bf}},
+            hidePanel ? null : h('div',{style:{flex:'1 1 46%',background:'linear-gradient(160deg,#FFA8CB 0%,#FF84BA 55%,#F0568F 100%)',padding:panelPad,display:'flex',flexDirection:'column',justifyContent:'space-between',position:'relative',overflow:'hidden',color:'#fff'}},
+              h('div',{style:{position:'absolute',right:-70,top:-70,width:260,height:260,borderRadius:'50%',background:'rgba(255,255,255,0.12)'}}),
+              h('div',{style:{position:'absolute',left:-40,bottom:60,width:160,height:160,borderRadius:'50%',background:'rgba(255,201,77,0.22)'}}),
+              h('div',{style:{position:'absolute',right:80,bottom:-60,width:140,height:140,borderRadius:'50%',background:'rgba(110,195,232,0.22)'}}),
+              h('div',{style:{position:'relative',zIndex:1,display:'flex',alignItems:'center',gap:14}},
+                h('div',{style:{background:'rgba(255,255,255,0.97)',borderRadius:16,padding:5,boxShadow:'0 8px 24px rgba(0,0,0,0.15)'}},
+                  h('img',{src:'assets/greengram-logo.png',style:{width:44,height:44,display:'block',objectFit:'contain',borderRadius:11}})),
+                h('div',{},
+                  h('div',{style:{fontSize:17,fontWeight:800,lineHeight:1.1}},'Green Gram Stock'),
+                  h('div',{style:{fontSize:12.5,color:'rgba(255,255,255,0.85)'}},'ระบบคลังสินค้าเบิกจ่าย'))),
+              h('div',{style:{position:'relative',zIndex:1}},
+                h('div',{style:{width:52,height:52,borderRadius:16,background:'rgba(255,255,255,0.18)',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:24}}, this.ic('box',28,'#fff',1.7)),
+                h('h1',{style:{fontSize:38,fontWeight:800,lineHeight:1.15,letterSpacing:'-0.01em',margin:'0 0 14px'}},'จัดการคลังสินค้า','อย่างง่ายดาย'),
+                h('p',{style:{fontSize:15.5,color:'rgba(255,255,255,0.88)',lineHeight:1.6,margin:'0 0 26px',maxWidth:400}},'ระบบเบิกจ่ายสินค้าที่ออกแบบมาเพื่อประสิทธิภาพสูงสุดของทีมคลังสินค้าคุณ'),
+                h('div',{style:{display:'flex',flexDirection:'column',gap:11}},
+                  ...['ติดตามสต็อกแบบ Real-time','ป้องกันการเบิกเกินจำนวน','รายงานการเคลื่อนไหวครบถ้วน'].map((t,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:10}},
+                    h('div',{style:{width:20,height:20,borderRadius:'50%',background:'rgba(255,255,255,0.22)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}, this.ic('checkCircle',13,'#fff',2.2)),
+                    h('span',{style:{fontSize:13.5,color:'rgba(255,255,255,0.92)'}},t))))),
+              h('div',{style:{position:'relative',zIndex:1,fontSize:12,color:'rgba(255,255,255,0.7)'}},'© 2026 Green Gram Stock · จัดทำโดยทีมคลังสินค้า')),
+            h('div',{style:{flex:'1 1 54%',display:'flex',flexDirection:'column',position:'relative'}},
+              hidePanel ? h('div',{style:{display:'flex',alignItems:'center',gap:10,padding:'20px 20px 0'}},
+                h('div',{style:{background:C.pri,borderRadius:12,padding:4}}, h('img',{src:'assets/greengram-logo.png',style:{width:26,height:26,display:'block',objectFit:'contain',borderRadius:6}})),
+                h('div',{style:{fontSize:14,fontWeight:800,color:C.txDk}},'Green Gram Stock')) : null,
+              h('button',{onClick:()=>this.setState({dark:!this.state.dark}),style:{position:'absolute',top:hidePanel?20:28,right:hidePanel?20:36,width:42,height:42,borderRadius:12,border:`1px solid ${C.border}`,background:C.card,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:C.txMd}}, this.ic(this.state.dark?'sun':'moon',19,C.txMd,1.7)),
+              h('div',{style:{flex:1,display:'flex',alignItems:'center',justifyContent:'center',padding:this.isMobile()?'32px 20px':'40px 24px'}},
+                h('div',{style:{width:'100%',maxWidth:400}}, rightContent))));
+        }
+
+        input(icon,label,placeholder,extra,value,onChange,type){
+          const h=React.createElement; const C=this.C;
+          return h('div',{},
+            h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:7}},
+              h('span',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},label),
+              extra||null),
+            h('div',{style:{background:C.card,border:`1.5px solid ${C.border}`,borderRadius:12,padding:'12px 14px',display:'flex',alignItems:'center',gap:9}},
+              this.ic(icon,18,C.txSb,1.7),
+              h('input',{type:type||'text',placeholder:placeholder,value:value,onChange:onChange,style:{flex:1,border:'none',outline:'none',background:'transparent',fontSize:15,color:C.txDk,fontFamily:this.bf}})));
+        }
+
+        primaryBtn(label,onClick,icon){
+          const h=React.createElement; const C=this.C;
+          return h('button',{onClick:onClick,style:{width:'100%',background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:14,padding:'15px 24px',fontSize:15.5,fontWeight:700,cursor:'pointer',fontFamily:this.bf,display:'flex',alignItems:'center',justifyContent:'center',gap:9,boxShadow:'0 6px 20px rgba(255,132,186,0.35)'}}, icon?this.ic(icon,19,'#fff',2):null, label);
+        }
+
+        renderLogin(){
+          const h=React.createElement; const C=this.C; const s=this.state;
+          return this.authShell(h('div',{},
+            h('h2',{style:{fontSize:26,fontWeight:800,color:C.txDk,margin:'0 0 6px'}},'เข้าสู่ระบบ'),
+            h('p',{style:{fontSize:13.5,color:C.txSb,margin:'0 0 28px'}},'กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน'),
+            h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+              this.input('mail','อีเมล','you@example.com'),
+              this.input('lock','รหัสผ่าน','••••••••',
+                h('a',{href:'#',onClick:(e)=>{e.preventDefault();this.setState({view:'forgot'})},style:{fontSize:12.5,color:C.priDk,fontWeight:600,textDecoration:'none'}},'ลืมรหัสผ่าน?'),
+                '', null, s.showPwd?'text':'password')),
+            h('div',{style:{marginTop:26}}, this.primaryBtn('เข้าสู่ระบบ',()=>{ this.setState({view:'app'}); this.toast('เข้าสู่ระบบสำเร็จ'); },'login')),
+            h('div',{style:{textAlign:'center',marginTop:22,fontSize:13.5,color:C.txSb}},'ยังไม่มีบัญชี? ',
+              h('a',{href:'#',onClick:(e)=>{e.preventDefault();this.setState({view:'register'})},style:{color:C.priDk,fontWeight:700,textDecoration:'none'}},'สมัครสมาชิก'))));
+        }
+
+        renderRegister(){
+          const h=React.createElement; const C=this.C;
+          return this.authShell(h('div',{},
+            h('h2',{style:{fontSize:26,fontWeight:800,color:C.txDk,margin:'0 0 6px'}},'สมัครสมาชิก'),
+            h('p',{style:{fontSize:13.5,color:C.txSb,margin:'0 0 28px'}},'สร้างบัญชีใหม่เพื่อเริ่มใช้งาน Green Gram Stock'),
+            h('div',{style:{display:'flex',flexDirection:'column',gap:18}},
+              this.input('user','ชื่อ-นามสกุล','เช่น สมชาย ใจดี'),
+              this.input('mail','อีเมล','you@example.com'),
+              this.input('lock','รหัสผ่าน (อย่างน้อย 8 ตัว)','••••••••')),
+            h('div',{style:{marginTop:26}}, this.primaryBtn('สมัครสมาชิก',()=>{ this.setState({view:'login'}); this.toast('สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ'); })),
+            h('div',{style:{textAlign:'center',marginTop:22,fontSize:13.5,color:C.txSb}},'มีบัญชีแล้ว? ',
+              h('a',{href:'#',onClick:(e)=>{e.preventDefault();this.setState({view:'login'})},style:{color:C.priDk,fontWeight:700,textDecoration:'none'}},'เข้าสู่ระบบ'))));
+        }
+
+        renderForgot(){
+          const h=React.createElement; const C=this.C;
+          return this.authShell(h('div',{},
+            h('div',{style:{width:48,height:48,borderRadius:14,background:C.priLt,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:18}}, this.ic('lock',22,C.priDk,1.8)),
+            h('h2',{style:{fontSize:26,fontWeight:800,color:C.txDk,margin:'0 0 6px'}},'ลืมรหัสผ่าน?'),
+            h('p',{style:{fontSize:13.5,color:C.txSb,margin:'0 0 28px',lineHeight:1.6}},'กรอกอีเมลที่ลงทะเบียนไว้ เราจะส่งลิงก์รีเซ็ตรหัสผ่านให้คุณ'),
+            this.input('mail','อีเมล','you@example.com'),
+            h('div',{style:{marginTop:26}}, this.primaryBtn('ส่งลิงก์รีเซ็ต',()=>{ this.toast('ส่งลิงก์รีเซ็ตรหัสผ่านแล้ว ตรวจสอบอีเมลของคุณ','info'); })),
+            h('div',{style:{textAlign:'center',marginTop:22,fontSize:13.5}},
+              h('a',{href:'#',onClick:(e)=>{e.preventDefault();this.setState({view:'login'})},style:{color:C.priDk,fontWeight:700,textDecoration:'none',display:'inline-flex',alignItems:'center',gap:6}}, this.ic('chevronL',15,C.priDk,2),'กลับไปเข้าสู่ระบบ'))));
+        }
+
+        /* ─────────────── APP SHELL ─────────────── */
+        statusOf(p){
+          if(p.quantity<=0) return {label:'หมดสต็อก', bg:this.C.lBg, tx:this.C.lTx, dot:this.C.lRd};
+          if(p.quantity<=p.reorderPoint) return {label:'ใกล้หมด', bg:this.C.pBg, tx:this.C.pTx, dot:this.C.pGr};
+          return {label:'ปกติ', bg:this.C.aBg, tx:this.C.aTx, dot:this.C.aGr};
+        }
+
+        navItem(icon,label,key,badge){
+          const h=React.createElement; const C=this.C; const active = this.state.page===key;
+          const collapsed = this.state.sidebarCollapsed && !this.isCompact();
+          return h('div',{key:key,title:collapsed?label:undefined,onClick:()=>this.setState({page:key,mobileNavOpen:false}),style:{display:'flex',alignItems:'center',gap:11,padding:collapsed?'10px':'10px 14px',justifyContent:collapsed?'center':'flex-start',borderRadius:11,cursor:'pointer',background:active?'rgba(255,132,186,0.16)':'transparent',color:active?'#fff':C.sidebarTx,fontSize:13.5,fontWeight:active?700:500,transition:'background .15s'}},
+            h('div',{style:{position:'relative',flexShrink:0,display:'flex'}},
+              this.ic(icon,18,active?this.C.pri:C.sidebarTx,1.8),
+              (badge && collapsed)?h('span',{style:{position:'absolute',top:-4,right:-6,width:7,height:7,borderRadius:'50%',background:this.C.lRd}}):null),
+            collapsed?null:h('span',{style:{flex:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},label),
+            (badge && !collapsed)?h('span',{style:{background:this.C.lRd,color:'#fff',fontSize:10,fontWeight:700,borderRadius:20,padding:'1px 7px'}},badge):null);
+        }
+
+        sidebar(){
+          const h=React.createElement; const C=this.C;
+          const compact = this.isCompact();
+          const collapsed = this.state.sidebarCollapsed && !compact;
+          const open = this.state.mobileNavOpen;
+          const sectionLabel = (t)=> collapsed ? null : h('div',{style:{color:C.sidebarTx,fontSize:10.5,fontWeight:700,letterSpacing:'0.08em',padding:'0 14px 8px'}},t);
+          const width = collapsed ? 76 : 240;
+          return h(React.Fragment,{},
+            compact ? h('div',{onClick:()=>this.setState({mobileNavOpen:false}),style:{position:'fixed',inset:0,background:'rgba(0,0,0,0.4)',zIndex:60,opacity:open?1:0,pointerEvents:open?'auto':'none',transition:'opacity .2s'}}) : null,
+            h('div',{style:{width:compact?240:width,flexShrink:0,boxSizing:'border-box',background:`linear-gradient(180deg,${C.sidebar},${C.sidebarAlt})`,padding:'18px 14px',display:'flex',flexDirection:'column',gap:16,height:'100vh',overflowY:'auto',
+              position:compact?'fixed':'sticky', top:0, left:0, zIndex:61, transform:compact?(open?'translateX(0)':'translateX(-100%)'):'none', transition:'transform .22s ease, width .18s ease', boxShadow:compact&&open?'0 0 40px rgba(0,0,0,0.3)':'none'}},
+            h('div',{style:{display:'flex',alignItems:'center',gap:8,padding:'0 4px',justifyContent:collapsed?'center':'space-between'}},
+              h('div',{style:{display:'flex',alignItems:'center',gap:10,minWidth:0}},
+                h('div',{style:{background:'rgba(255,255,255,0.95)',borderRadius:11,padding:3,flexShrink:0}}, h('img',{src:'assets/greengram-logo.png',style:{width:30,height:30,display:'block',objectFit:'contain',borderRadius:7}})),
+                collapsed?null:h('div',{style:{minWidth:0}},h('div',{style:{color:'#fff',fontSize:14.5,fontWeight:800,lineHeight:1.1}},'Green Gram'),h('div',{style:{color:C.sidebarTx,fontSize:10.5}},'ระบบคลังสินค้าเบิกจ่าย'))),
+              (!compact && !collapsed) ? h('button',{onClick:()=>this.setState({sidebarCollapsed:true}),title:'ย่อเมนู',style:{flexShrink:0,width:28,height:28,borderRadius:8,border:'none',background:'rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:C.sidebarTx}}, this.ic('chevronL',15,C.sidebarTx,1.8)) : null),
+            (!compact && collapsed) ? h('button',{onClick:()=>this.setState({sidebarCollapsed:false}),title:'ขยายเมนู',style:{width:'100%',height:28,borderRadius:8,border:'none',background:'rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:C.sidebarTx}}, this.ic('chevronR',15,C.sidebarTx,1.8)) : null,
+            h('div',{},
+              sectionLabel('เมนูหลัก'),
+              h('div',{style:{display:'flex',flexDirection:'column',gap:2}},
+                this.navItem('dashboard','ภาพรวม','dashboard'),
+                this.navItem('box','สินค้า','products'),
+                this.navItem('packageIn','รับสินค้าเข้า','stockin'),
+                this.navItem('packageOut','เบิกจ่ายสินค้า','stockout'),
+                this.navItem('history','ประวัติ / Export','history',3))),
+            h('div',{},
+              sectionLabel('อื่นๆ'),
+              h('div',{style:{display:'flex',flexDirection:'column',gap:2}},
+                this.navItem('chart','รายงาน','reports'),
+                this.navItem('users','ผู้ใช้งาน','users'))),
+            h('div',{style:{marginTop:'auto'}})));
+        }
+
+        topbar(title,subtitle){
+          const h=React.createElement; const C=this.C; const compact = this.isCompact();
+          return h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:this.isMobile()?18:26,gap:12,flexWrap:'wrap'}},
+            h('div',{style:{display:'flex',alignItems:'center',gap:12,minWidth:0}},
+              compact ? h('button',{onClick:()=>this.setState({mobileNavOpen:true}),style:{flexShrink:0,width:38,height:38,borderRadius:11,border:`1px solid ${C.border}`,background:C.card,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:C.txMd}}, this.ic('menu',18,C.txMd,1.8)) : null,
+              h('div',{style:{minWidth:0}},
+                h('h1',{style:{fontSize:this.isMobile()?19:23,fontWeight:800,color:C.txDk,margin:'0 0 4px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},title),
+                subtitle?h('div',{style:{fontSize:12.5,color:C.txSb,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},subtitle):null)),
+            h('div',{style:{display:'flex',alignItems:'center',gap:12,flexShrink:0}},
+              h('button',{onClick:()=>this.setState({dark:!this.state.dark}),style:{width:38,height:38,borderRadius:11,border:`1px solid ${C.border}`,background:C.card,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:C.txMd}}, this.ic(this.state.dark?'sun':'moon',17,C.txMd,1.7)),
+              h('div',{style:{position:'relative',width:38,height:38,borderRadius:11,border:`1px solid ${C.border}`,background:C.card,display:'flex',alignItems:'center',justifyContent:'center'}},
+                this.ic('bell',17,C.txMd,1.7),
+                h('span',{style:{position:'absolute',top:7,right:8,width:7,height:7,borderRadius:'50%',background:C.pri}})),
+              h('div',{style:{position:'relative'}},
+                this.state.userMenuOpen ? h('div',{onClick:()=>this.setState({userMenuOpen:false}),style:{position:'fixed',inset:0,zIndex:70}}) : null,
+                h('button',{onClick:()=>this.setState({userMenuOpen:!this.state.userMenuOpen}),style:{width:38,height:38,borderRadius:'50%',background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',border:'none',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:14,cursor:'pointer'}},'ก'),
+                this.state.userMenuOpen ? h('div',{style:{position:'absolute',top:46,right:0,width:200,background:C.card,border:`1px solid ${C.border}`,borderRadius:14,boxShadow:'0 16px 40px rgba(43,34,48,0.2)',padding:6,zIndex:71}},
+                  h('div',{style:{padding:'10px 12px',borderBottom:`1px solid ${C.border}`,marginBottom:4}},
+                    h('div',{style:{fontSize:13,fontWeight:700,color:C.txDk}},'สมชาย ใจดี'),
+                    h('div',{style:{fontSize:11,color:C.txSb}},'ผู้ดูแลระบบ')),
+                  h('div',{onClick:()=>this.setState({page:'profile',userMenuOpen:false}),style:{display:'flex',alignItems:'center',gap:9,padding:'9px 12px',borderRadius:9,cursor:'pointer',color:C.txDk,fontSize:13}}, this.ic('user',16,C.txMd,1.7), 'แก้ไขโปรไฟล์'),
+                  h('div',{onClick:()=>this.setState({page:'settings',userMenuOpen:false}),style:{display:'flex',alignItems:'center',gap:9,padding:'9px 12px',borderRadius:9,cursor:'pointer',color:C.txDk,fontSize:13}}, this.ic('settings',16,C.txMd,1.7), 'ตั้งค่า'),
+                  h('div',{onClick:()=>this.setState({view:'login',page:'dashboard',userMenuOpen:false}),style:{display:'flex',alignItems:'center',gap:9,padding:'9px 12px',borderRadius:9,cursor:'pointer',color:C.lRd,fontSize:13}}, this.ic('logout',16,C.lRd,1.7), 'ออกจากระบบ')) : null)));
+        }
+
+        statCard(icon,label,value,tag,tagColor){
+          const h=React.createElement; const C=this.C;
+          return h('div',{style:{background:C.card,borderRadius:16,padding:'18px 20px',border:`1px solid ${C.border}`,boxShadow:'0 2px 12px rgba(255,132,186,0.06)'}},
+            h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}},
+              h('div',{style:{width:38,height:38,borderRadius:11,background:C.priLt,display:'flex',alignItems:'center',justifyContent:'center'}}, this.ic(icon,19,C.priDk,1.8)),
+              tag?h('span',{style:{fontSize:11,fontWeight:700,color:tagColor||C.txSb}},tag):null),
+            h('div',{style:{fontSize:12.5,color:C.txMd,marginBottom:4}},label),
+            h('div',{style:{fontSize:25,fontWeight:800,color:C.txDk}},value));
+        }
+
+        badge(label,bg,tx,dot){
+          const h=React.createElement;
+          return h('span',{style:{display:'inline-flex',alignItems:'center',gap:6,background:bg,color:tx,fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:20,whiteSpace:'nowrap'}},dot?h('span',{style:{width:6,height:6,borderRadius:'50%',background:dot,display:'block'}}):null,label);
+        }
+
+        render7DayChart(){
+          const h=React.createElement; const C=this.C;
+          const days = [
+            {d:'จ',in:12,out:34}, {d:'อ',in:0,out:18}, {d:'พ',in:20,out:41},
+            {d:'พฤ',in:0,out:9}, {d:'ศ',in:10,out:52}, {d:'ส',in:0,out:15}, {d:'อา',in:0,out:8},
+          ];
+          const max = Math.max(...days.map(d=>Math.max(d.in,d.out)), 1);
+          const barH = 90;
+          return h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,padding:'18px 20px'}},
+            h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}},
+              h('span',{style:{fontSize:14.5,fontWeight:700,color:C.txDk}},'การเคลื่อนไหวสต็อก 7 วัน'),
+              h('div',{style:{display:'flex',gap:14}},
+                h('div',{style:{display:'flex',alignItems:'center',gap:5}}, h('span',{style:{width:8,height:8,borderRadius:2,background:C.aGr,display:'block'}}), h('span',{style:{fontSize:11,color:C.txSb}},'รับเข้า')),
+                h('div',{style:{display:'flex',alignItems:'center',gap:5}}, h('span',{style:{width:8,height:8,borderRadius:2,background:C.pri,display:'block'}}), h('span',{style:{fontSize:11,color:C.txSb}},'เบิกจ่าย')))),
+            h('div',{style:{display:'flex',alignItems:'flex-end',gap:14,height:barH+24}},
+              ...days.map((d,i)=>h('div',{key:i,style:{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:6}},
+                h('div',{style:{display:'flex',alignItems:'flex-end',gap:3,height:barH}},
+                  h('div',{style:{width:10,height:Math.max(3,(d.in/max)*barH),background:C.aGr,borderRadius:'4px 4px 0 0'}}),
+                  h('div',{style:{width:10,height:Math.max(3,(d.out/max)*barH),background:C.pri,borderRadius:'4px 4px 0 0'}})),
+                h('span',{style:{fontSize:11,color:C.txSb,fontWeight:600}},d.d)))));
+        }
+
+        renderDashboard(){
+          const h=React.createElement; const C=this.C;
+          const total = this.PRODUCTS.length;
+          const value = this.PRODUCTS.reduce((s,p)=>s+p.quantity*p.price,0);
+          const lowStock = this.PRODUCTS.filter(p=>p.quantity<=p.reorderPoint && p.quantity>0);
+          const outStock = this.PRODUCTS.filter(p=>p.quantity<=0);
+          return h('div',{},
+            this.topbar('ภาพรวมคลังสินค้า','วันเสาร์ที่ 11 กรกฎาคม 2569 · อัปเดตล่าสุด 23:36 น.'),
+            h('div',{style:{display:'grid',gridTemplateColumns:this.cols('repeat(4,1fr)','repeat(2,1fr)','1fr'),gap:16,marginBottom:20}},
+              this.statCard('box','สินค้าทั้งหมด',total+' รายการ','รวม'),
+              this.statCard('chart','มูลค่าสต็อกคงเหลือ','฿'+value.toLocaleString(),'▲ 3.2%',C.aGr),
+              this.statCard('packageIn','รับเข้าวันนี้','+0 ชิ้น','วันนี้'),
+              this.statCard('packageOut','เบิกจ่ายวันนี้','-185 ชิ้น','วันนี้')),
+            (lowStock.length+outStock.length>0) ? h('div',{style:{background:C.pBg,border:`1px solid ${C.pGr}33`,borderRadius:14,padding:'14px 18px',display:'flex',alignItems:'center',gap:12,marginBottom:20}},
+              this.ic('alertTriangle',20,C.pGr,1.8),
+              h('div',{style:{flex:1,fontSize:13,color:C.pTx}}, `มีสินค้า ${lowStock.length} รายการที่ยอดคงเหลือต่ำกว่าจุดสั่งซื้อ และ ${outStock.length} รายการหมดสต็อกแล้ว — ควรเปิด PO รับเข้าโดยด่วน`),
+              h('button',{onClick:()=>this.setState({page:'products'}),style:{background:C.pGr,color:'#fff',border:'none',borderRadius:10,padding:'8px 16px',fontSize:12.5,fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'}},'ดูรายการ')) : null,
+            h('div',{style:{display:'grid',gridTemplateColumns:this.isCompact()?'1fr':'1.6fr 1fr',gap:16}},
+              h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,overflow:'hidden',overflowX:'auto'}},
+                h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:`1px solid ${C.border}`}},
+                  h('span',{style:{fontSize:14.5,fontWeight:700,color:C.txDk}},'รายการสินค้าในคลัง'),
+                  h('a',{href:'#',onClick:(e)=>{e.preventDefault();this.setState({page:'products'})},style:{fontSize:12.5,color:C.priDk,fontWeight:600,textDecoration:'none'}},'ดูทั้งหมด →')),
+                h('div',{style:{minWidth:480}},
+                  ...this.PRODUCTS.map((p,i)=>{ const st=this.statusOf(p);
+                    return h('div',{key:p.id,style:{display:'grid',gridTemplateColumns:'90px 1fr 70px 90px',alignItems:'center',padding:'12px 20px',borderBottom:i<this.PRODUCTS.length-1?`1px solid ${C.border}`:'none'}},
+                      h('span',{style:{fontFamily:"monospace",fontSize:11,color:C.txSb}},p.sku),
+                      h('div',{},h('div',{style:{fontSize:13,fontWeight:600,color:C.txDk}},p.name),h('div',{style:{fontSize:11,color:C.txSb}},p.category)),
+                      h('span',{style:{fontSize:13,fontWeight:700,color:C.txDk}},p.quantity),
+                      this.badge(st.label,st.bg,st.tx,st.dot)); }))),
+              h('div',{style:{display:'flex',flexDirection:'column',gap:16}},
+                h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,overflow:'hidden'}},
+                  h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:`1px solid ${C.border}`}},
+                    h('span',{style:{fontSize:14.5,fontWeight:700,color:C.txDk}},'รายการล่าสุด'),
+                    h('a',{href:'#',onClick:(e)=>{e.preventDefault();this.setState({page:'history'})},style:{fontSize:12.5,color:C.priDk,fontWeight:600,textDecoration:'none'}},'ดูทั้งหมด →')),
+                  h('div',{},
+                    ...this.HISTORY.slice(0,5).map((tItem,i)=>h('div',{key:tItem.id,style:{display:'flex',alignItems:'center',gap:10,padding:'12px 20px',borderBottom:i<4?`1px solid ${C.border}`:'none'}},
+                      h('div',{style:{width:32,height:32,borderRadius:9,background:tItem.type==='IN'?C.aBg:C.lBg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}, this.ic(tItem.type==='IN'?'packageIn':'packageOut',15,tItem.type==='IN'?C.aGr:C.lRd,1.8)),
+                      h('div',{style:{flex:1,minWidth:0}},
+                        h('div',{style:{fontSize:12.5,fontWeight:600,color:C.txDk,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}, (tItem.type==='IN'?'รับเข้า':'เบิกจ่าย')+' · '+tItem.name),
+                        h('div',{style:{fontSize:10.5,color:C.txSb,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}, tItem.note)),
+                      h('span',{style:{fontSize:12.5,fontWeight:700,color:tItem.type==='IN'?C.aGr:C.lRd,flexShrink:0}}, (tItem.type==='IN'?'+':'-')+tItem.qty))))
+                ),
+                this.render7DayChart()
+              )));
+        }
+
+        renderProducts(){
+          const h=React.createElement; const C=this.C;
+          return h('div',{},
+            this.topbar('จัดการสินค้า','ทั้งหมด '+this.PRODUCTS.length+' รายการ'),
+            h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:12,marginBottom:16}},
+              h('div',{style:{flex:'1 1 220px',minWidth:0,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:9}},
+                this.ic('search',17,C.txSb,1.7), h('input',{placeholder:'ค้นหาชื่อสินค้า หรือ SKU...',style:{flex:1,minWidth:0,border:'none',outline:'none',background:'transparent',fontSize:13.5,color:C.txDk,fontFamily:this.bf}})),
+              h('button',{style:{flexShrink:0,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:'10px 16px',display:'flex',alignItems:'center',gap:7,fontSize:13,fontWeight:600,color:C.txMd,cursor:'pointer'}}, this.ic('filter',16,C.txMd,1.7),'หมวดหมู่'),
+              h('button',{onClick:()=>this.setState({productModal:'new'}),style:{flexShrink:0,background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:12,padding:'10px 18px',display:'flex',alignItems:'center',gap:7,fontSize:13.5,fontWeight:700,cursor:'pointer',boxShadow:'0 4px 16px rgba(255,132,186,0.3)',whiteSpace:'nowrap'}}, this.ic('plus',16,'#fff',2),'เพิ่มสินค้า')),
+            h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,overflowX:'auto'}},
+              h('div',{style:{minWidth:840}},
+              h('div',{style:{display:'grid',gridTemplateColumns:'100px 1.6fr 90px 100px 110px 100px 90px',padding:'12px 20px',background:C.bgAlt,fontSize:11,fontWeight:700,color:C.txSb,letterSpacing:'0.03em'}},
+                h('span',{},'SKU'),h('span',{},'ชื่อสินค้า'),h('span',{},'คงเหลือ'),h('span',{},'จุดสั่งซื้อ'),h('span',{},'มูลค่ารวม'),h('span',{},'สถานะ'),h('span',{style:{textAlign:'right'}},'จัดการ')),
+              ...this.PRODUCTS.map((p,i)=>{ const st=this.statusOf(p);
+                return h('div',{key:p.id,style:{display:'grid',gridTemplateColumns:'100px 1.6fr 90px 100px 110px 100px 90px',alignItems:'center',padding:'13px 20px',borderTop:`1px solid ${C.border}`}},
+                  h('span',{style:{fontFamily:'monospace',fontSize:11,color:C.txSb}},p.sku),
+                  h('div',{style:{minWidth:0}},h('div',{style:{fontSize:13,fontWeight:600,color:C.txDk,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},p.name),h('div',{style:{fontSize:11,color:C.txSb,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},p.category)),
+                  h('span',{style:{fontSize:13,fontWeight:700,color:C.txDk}},p.quantity+' '+p.unit),
+                  h('span',{style:{fontSize:12.5,color:C.txSb}},p.reorderPoint),
+                  h('span',{style:{fontSize:13,fontWeight:600,color:C.txDk}},'฿'+(p.quantity*p.price).toLocaleString()),
+                  this.badge(st.label,st.bg,st.tx,st.dot),
+                  h('div',{style:{display:'flex',gap:6,justifyContent:'flex-end'}},
+                    h('button',{onClick:()=>this.setState({productModal:p}),style:{width:30,height:30,borderRadius:8,border:'none',background:C.priLt,color:C.priDk,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}, this.ic('edit',14,C.priDk,1.8)),
+                    h('button',{onClick:()=>this.toast('ลบ '+p.name+' แล้ว','error'),style:{width:30,height:30,borderRadius:8,border:'none',background:C.lBg,color:C.lRd,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}, this.ic('trash',14,C.lRd,1.8)))); }))),
+            this.state.productModal ? this.renderProductModal() : null);
+        }
+
+        renderProductModal(){
+          const h=React.createElement; const C=this.C; const p = this.state.productModal;
+          const isNew = p==='new';
+          const prod = isNew ? {sku:'',name:'',category:'',unit:'',quantity:0,reorderPoint:10,price:0} : p;
+          const field=(label,val,ph)=>h('div',{},
+            h('div',{style:{fontSize:12.5,fontWeight:600,color:C.txDk,marginBottom:6}},label),
+            h('input',{defaultValue:val,placeholder:ph,style:{width:'100%',boxSizing:'border-box',background:C.bg,border:`1.5px solid ${C.border}`,borderRadius:10,padding:'10px 13px',fontSize:13.5,color:C.txDk,fontFamily:this.bf,outline:'none'}}));
+          return h('div',{onClick:()=>this.setState({productModal:null}),style:{position:'fixed',inset:0,background:'rgba(43,34,48,0.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:16}},
+            h('div',{onClick:(e)=>e.stopPropagation(),style:{width:480,maxWidth:'100%',maxHeight:'90vh',overflowY:'auto',background:C.card,borderRadius:20,padding:this.isMobile()?20:26,boxShadow:'0 32px 80px rgba(43,34,48,0.35)'}},
+              h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}},
+                h('h3',{style:{fontSize:18,fontWeight:800,color:C.txDk,margin:0}}, isNew?'เพิ่มสินค้าใหม่':'แก้ไขสินค้า'),
+                h('button',{onClick:()=>this.setState({productModal:null}),style:{width:32,height:32,borderRadius:9,border:'none',background:C.bg,color:C.txMd,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}, this.ic('x',15,C.txMd,2))),
+              h('div',{style:{display:'grid',gridTemplateColumns:this.isMobile()?'1fr':'1fr 1fr',gap:14}},
+                field('รหัส SKU',prod.sku,'SKU-1008'),
+                field('ชื่อสินค้า',prod.name,'ชื่อสินค้า'),
+                field('หมวดหมู่',prod.category,'หมวดหมู่'),
+                field('หน่วยนับ',prod.unit,'ชิ้น / กล่อง'),
+                field('จำนวนคงเหลือ',prod.quantity,'0'),
+                field('จุดสั่งซื้อ (Reorder Point)',prod.reorderPoint,'10'),
+                h('div',{style:{gridColumn:'1 / -1'}}, field('ราคา/ต้นทุน (บาท)',prod.price,'0'))),
+              h('div',{style:{display:'flex',gap:10,marginTop:22}},
+                h('button',{onClick:()=>this.setState({productModal:null}),style:{flex:1,background:C.bg,color:C.txMd,border:`1px solid ${C.border}`,borderRadius:12,padding:'11px',fontSize:13.5,fontWeight:600,cursor:'pointer'}},'ยกเลิก'),
+                h('button',{onClick:()=>{ this.setState({productModal:null}); this.toast(isNew?'เพิ่มสินค้าสำเร็จ':'บันทึกการแก้ไขสำเร็จ'); },style:{flex:1,background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:12,padding:'11px',fontSize:13.5,fontWeight:700,cursor:'pointer'}}, isNew?'เพิ่มสินค้า':'บันทึกการแก้ไข'))));
+        }
+
+        renderStockForm(kind){
+          const h=React.createElement; const C=this.C;
+          const isIn = kind==='in';
+          const prod = this.PRODUCTS.find(p=>p.id===this.state.stockForm.productId);
+          const qty = this.state.stockForm.qty;
+          const after = isIn ? prod.quantity+qty : prod.quantity-qty;
+          const invalid = !isIn && qty>prod.quantity;
+          return h('div',{},
+            this.topbar(isIn?'รับสินค้าเข้า':'เบิกจ่ายสินค้า', isIn?'บันทึกการรับเข้าและเพิ่มยอดสต็อกอัตโนมัติ':'บันทึกการเบิกจ่ายและตัดยอดสต็อกอัตโนมัติ (กันเบิกเกิน)'),
+            h('div',{style:{display:'grid',gridTemplateColumns:this.isCompact()?'1fr':'1.4fr 1fr',gap:16,alignItems:'start'}},
+              h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,padding:24,display:'flex',flexDirection:'column',gap:18}},
+                h('div',{},
+                  h('div',{style:{fontSize:12.5,fontWeight:600,color:C.txDk,marginBottom:6}},'เลือกสินค้า'),
+                  h('select',{value:this.state.stockForm.productId,onChange:(e)=>this.setState({stockForm:{...this.state.stockForm,productId:Number(e.target.value)}}),style:{width:'100%',boxSizing:'border-box',background:C.bg,border:`1.5px solid ${C.border}`,borderRadius:10,padding:'11px 13px',fontSize:13.5,color:C.txDk,fontFamily:this.bf,outline:'none'}},
+                    ...this.PRODUCTS.map(p=>h('option',{key:p.id,value:p.id}, p.sku+' · '+p.name))),
+                  h('div',{style:{fontSize:11.5,color:C.txSb,marginTop:6}},'คงเหลือปัจจุบัน '+prod.quantity+' '+prod.unit)),
+                h('div',{},
+                  h('div',{style:{fontSize:12.5,fontWeight:600,color:C.txDk,marginBottom:6}}, isIn?'จำนวนที่รับเข้า':'จำนวนที่เบิก'),
+                  h('input',{type:'number',min:1,value:qty,onChange:(e)=>this.setState({stockForm:{...this.state.stockForm,qty:Number(e.target.value)||0}}),style:{width:'100%',boxSizing:'border-box',background:C.bg,border:`1.5px solid ${invalid?C.lRd:C.border}`,borderRadius:10,padding:'11px 13px',fontSize:13.5,color:C.txDk,fontFamily:this.bf,outline:'none'}}),
+                  invalid?h('div',{style:{fontSize:11.5,color:C.lRd,marginTop:6,display:'flex',alignItems:'center',gap:5}}, this.ic('xCircle',12,C.lRd,2),'จำนวนที่เบิกมากกว่าคงเหลือในสต็อก'):null),
+                h('div',{},
+                  h('div',{style:{fontSize:12.5,fontWeight:600,color:C.txDk,marginBottom:6}},'หมายเหตุ (ไม่บังคับ)'),
+                  h('textarea',{rows:3,placeholder:'ระบุผู้เบิก / เอกสารอ้างอิง',style:{width:'100%',boxSizing:'border-box',background:C.bg,border:`1.5px solid ${C.border}`,borderRadius:10,padding:'11px 13px',fontSize:13.5,color:C.txDk,fontFamily:this.bf,outline:'none',resize:'vertical'}})),
+                h('button',{disabled:invalid,onClick:()=>{ this.toast(isIn?'บันทึกรับสินค้าเข้าสำเร็จ':'บันทึกการเบิกจ่ายสำเร็จ'); },style:{background:invalid?C.border:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:12,padding:'13px',fontSize:14,fontWeight:700,cursor:invalid?'not-allowed':'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}, this.ic('checkCircle',17,'#fff',2), isIn?'ยืนยันรับเข้า':'ยืนยันการเบิกจ่าย')),
+              h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,padding:22}},
+                h('div',{style:{fontSize:13,fontWeight:700,color:C.txDk,marginBottom:16}},'สรุปรายการ'),
+                h('div',{style:{display:'flex',flexDirection:'column',gap:12}},
+                  h('div',{style:{display:'flex',justifyContent:'space-between'}}, h('span',{style:{fontSize:12.5,color:C.txSb}},'คงเหลือปัจจุบัน'), h('span',{style:{fontSize:14,fontWeight:700,color:C.txDk}},prod.quantity)),
+                  h('div',{style:{display:'flex',justifyContent:'space-between'}}, h('span',{style:{fontSize:12.5,color:C.txSb}},'จำนวนที่'+(isIn?'รับ':'เบิก')), h('span',{style:{fontSize:14,fontWeight:700,color:isIn?C.aGr:C.lRd}}, (isIn?'+':'-')+qty)),
+                  h('div',{style:{height:1,background:C.border}}),
+                  h('div',{style:{display:'flex',justifyContent:'space-between'}}, h('span',{style:{fontSize:12.5,color:C.txSb}},'คงเหลือหลังทำรายการ'), h('span',{style:{fontSize:16,fontWeight:800,color:invalid?C.lRd:C.txDk}}, invalid?'—':after))),
+                h('div',{style:{marginTop:18,background:C.priLt,borderRadius:12,padding:'12px 14px',display:'flex',gap:9,alignItems:'flex-start'}},
+                  this.ic('checkCircle',15,C.priDk,1.9),
+                  h('span',{style:{fontSize:11.5,color:C.priDk,lineHeight:1.5}},'ระบบตรวจสอบยอดแบบเรียลไทม์ และตัดสต็อกใน Transaction เดียวเพื่อกันเบิกเกิน')))));
+        }
+
+        renderHistory(){
+          const h=React.createElement; const C=this.C;
+          return h('div',{},
+            this.topbar('ประวัติการเคลื่อนไหว','รายการรับเข้า-เบิกจ่ายทั้งหมด'),
+            h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:12,marginBottom:16}},
+              h('div',{style:{flex:'1 1 220px',minWidth:0,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:9}},
+                this.ic('search',17,C.txSb,1.7), h('input',{placeholder:'ค้นหาสินค้า หรือ SKU...',style:{flex:1,minWidth:0,border:'none',outline:'none',background:'transparent',fontSize:13.5,color:C.txDk,fontFamily:this.bf}})),
+              h('button',{style:{flexShrink:0,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:'10px 16px',display:'flex',alignItems:'center',gap:7,fontSize:13,fontWeight:600,color:C.txMd,cursor:'pointer'}}, this.ic('calendar',16,C.txMd,1.7),'ช่วงเวลา'),
+              h('button',{onClick:()=>this.toast('กำลังส่งออก CSV...','info'),style:{flexShrink:0,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:'10px 18px',display:'flex',alignItems:'center',gap:7,fontSize:13.5,fontWeight:700,color:C.priDk,cursor:'pointer',whiteSpace:'nowrap'}}, this.ic('download',16,C.priDk,1.8),'Export CSV')),
+            h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,overflowX:'auto'}},
+              h('div',{style:{minWidth:820}},
+              h('div',{style:{display:'grid',gridTemplateColumns:'110px 1.6fr 90px 90px 1.4fr 120px',padding:'12px 20px',background:C.bgAlt,fontSize:11,fontWeight:700,color:C.txSb,letterSpacing:'0.03em'}},
+                h('span',{},'SKU'),h('span',{},'สินค้า'),h('span',{},'ประเภท'),h('span',{},'จำนวน'),h('span',{},'หมายเหตุ'),h('span',{},'เวลา')),
+              ...this.HISTORY.map((tItem,i)=>h('div',{key:tItem.id,style:{display:'grid',gridTemplateColumns:'110px 1.6fr 90px 90px 1.4fr 120px',alignItems:'center',padding:'13px 20px',borderTop:`1px solid ${C.border}`}},
+                h('span',{style:{fontFamily:'monospace',fontSize:11,color:C.txSb}},tItem.sku),
+                h('span',{style:{fontSize:13,fontWeight:600,color:C.txDk,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},tItem.name),
+                this.badge(tItem.type==='IN'?'รับเข้า':'เบิกจ่าย', tItem.type==='IN'?C.aBg:C.lBg, tItem.type==='IN'?C.aTx:C.lTx, tItem.type==='IN'?C.aGr:C.lRd),
+                h('span',{style:{fontSize:13,fontWeight:700,color:tItem.type==='IN'?C.aGr:C.lRd}}, (tItem.type==='IN'?'+':'-')+tItem.qty),
+                h('span',{style:{fontSize:12,color:C.txSb,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}, tItem.note),
+                h('span',{style:{fontSize:11.5,color:C.txSb,whiteSpace:'nowrap'}}, tItem.time))))));
+        }
+
+        renderReports(){
+          const h=React.createElement; const C=this.C;
+          const byCategory = {};
+          this.PRODUCTS.forEach(p=>{ byCategory[p.category] = (byCategory[p.category]||0) + p.quantity*p.price; });
+          const rows = Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+          const max = Math.max(...rows.map(r=>r[1]), 1);
+          const rowEls = rows.map((r,i)=>{
+            const labelRow = h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:6,fontSize:12.5}},
+              h('span',{style:{color:C.txDk,fontWeight:600}},r[0]),
+              h('span',{style:{color:C.txSb}},'฿'+r[1].toLocaleString()));
+            const barTrack = h('div',{style:{height:8,borderRadius:6,background:C.bg}},
+              h('div',{style:{height:8,borderRadius:6,width:(r[1]/max*100)+'%',background:'linear-gradient(90deg,#FFA8CB,#FF84BA)'}}));
+            return h('div',{key:i}, labelRow, barTrack);
+          });
+          const categoryCard = h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,padding:22}},
+            h('div',{style:{fontSize:14.5,fontWeight:700,color:C.txDk,marginBottom:16}},'มูลค่าสต็อกตามหมวดหมู่'),
+            h('div',{style:{display:'flex',flexDirection:'column',gap:14}}, ...rowEls));
+          return h('div',{},
+            this.topbar('รายงาน','สรุปมูลค่าสต็อกแยกตามหมวดหมู่ และแนวโน้มการเคลื่อนไหว'),
+            h('div',{style:{display:'grid',gridTemplateColumns:this.isMobile()?'1fr':'1fr 1fr',gap:16,marginBottom:16}},
+              this.statCard('chart','มูลค่าสต็อกรวม','฿'+this.PRODUCTS.reduce((s,p)=>s+p.quantity*p.price,0).toLocaleString(),'รวม'),
+              this.statCard('packageOut','เบิกจ่ายสัปดาห์นี้','185 ชิ้น','7 วัน')),
+            h('div',{style:{display:'grid',gridTemplateColumns:this.isCompact()?'1fr':'1fr 1fr',gap:16}}, categoryCard, this.render7DayChart()));
+        }
+
+        renderUsers(){
+          const h=React.createElement; const C=this.C;
+          const users = [
+            {name:'สมชาย ใจดี', role:'ผู้ดูแลระบบ', email:'somchai@greengram.co'},
+            {name:'กนกวรรณ สุขใส', role:'เจ้าหน้าที่คลังสินค้า', email:'kanokwan@greengram.co'},
+            {name:'ปิยะ วงศ์ทอง', role:'เจ้าหน้าที่คลังสินค้า', email:'piya@greengram.co'},
+          ];
+          return h('div',{},
+            this.topbar('ผู้ใช้งาน','จัดการสมาชิกที่เข้าถึงระบบ Green Gram Stock'),
+            h('div',{style:{display:'flex',justifyContent:'flex-end',marginBottom:16}},
+              h('button',{style:{background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:12,padding:'10px 18px',display:'flex',alignItems:'center',gap:7,fontSize:13.5,fontWeight:700,cursor:'pointer',boxShadow:'0 4px 16px rgba(255,132,186,0.3)'}}, this.ic('plus',16,'#fff',2),'เพิ่มผู้ใช้งาน')),
+            h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,overflow:'hidden'}},
+              ...users.map((u,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:14,padding:'14px 20px',borderTop:i>0?`1px solid ${C.border}`:'none'}},
+                h('div',{style:{width:38,height:38,borderRadius:'50%',background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:14,flexShrink:0}}, u.name[0]),
+                h('div',{style:{flex:1,minWidth:0}}, h('div',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},u.name), h('div',{style:{fontSize:11.5,color:C.txSb}},u.email)),
+                this.badge(u.role, C.priLt, C.priDk, C.pri)))));
+        }
+
+        renderProfile(){
+          const h=React.createElement; const C=this.C;
+          const field=(label,val,ph,type)=>h('div',{},
+            h('div',{style:{fontSize:12.5,fontWeight:600,color:C.txDk,marginBottom:6}},label),
+            h('input',{type:type||'text',defaultValue:val,placeholder:ph,style:{width:'100%',boxSizing:'border-box',background:C.bg,border:`1.5px solid ${C.border}`,borderRadius:10,padding:'10px 13px',fontSize:13.5,color:C.txDk,fontFamily:this.bf,outline:'none'}}));
+          return h('div',{},
+            this.topbar('แก้ไขโปรไฟล์','ข้อมูลส่วนตัวและการเข้าสู่ระบบของคุณ'),
+            h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,padding:24,maxWidth:520,display:'flex',flexDirection:'column',gap:18}},
+              h('div',{style:{display:'flex',alignItems:'center',gap:14,marginBottom:4}},
+                h('div',{style:{width:56,height:56,borderRadius:'50%',background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:20,flexShrink:0}},'ก'),
+                h('button',{style:{background:C.priLt,color:C.priDk,border:'none',borderRadius:10,padding:'8px 14px',fontSize:12.5,fontWeight:700,cursor:'pointer'}},'เปลี่ยนรูปโปรไฟล์')),
+              h('div',{style:{display:'grid',gridTemplateColumns:this.isMobile()?'1fr':'1fr 1fr',gap:14}},
+                field('ชื่อ-นามสกุล','สมชาย ใจดี'),
+                field('อีเมล','somchai@greengram.co','','email'),
+                field('เบอร์โทรศัพท์','','08x-xxx-xxxx'),
+                field('ตำแหน่ง','ผู้ดูแลระบบ')),
+              h('div',{style:{height:1,background:C.border,margin:'4px 0'}}),
+              h('div',{style:{fontSize:13,fontWeight:700,color:C.txDk}},'เปลี่ยนรหัสผ่าน'),
+              h('div',{style:{display:'grid',gridTemplateColumns:this.isMobile()?'1fr':'1fr 1fr',gap:14}},
+                field('รหัสผ่านใหม่','','••••••••','password'),
+                field('ยืนยันรหัสผ่านใหม่','','••••••••','password')),
+              h('div',{style:{display:'flex',justifyContent:'flex-end',gap:10,marginTop:6}},
+                h('button',{style:{background:C.bg,color:C.txMd,border:`1px solid ${C.border}`,borderRadius:12,padding:'11px 20px',fontSize:13.5,fontWeight:600,cursor:'pointer'}},'ยกเลิก'),
+                h('button',{onClick:()=>this.toast('บันทึกโปรไฟล์สำเร็จ'),style:{background:'linear-gradient(135deg,#FFA8CB,#FF84BA)',color:'#fff',border:'none',borderRadius:12,padding:'11px 20px',fontSize:13.5,fontWeight:700,cursor:'pointer'}},'บันทึกการเปลี่ยนแปลง'))));
+        }
+
+        renderSettings(){
+          const h=React.createElement; const C=this.C;
+          const sw=(on,onClick)=>h('div',{onClick:onClick,style:{width:46,height:27,borderRadius:20,background:on?C.pri:C.border,position:'relative',flexShrink:0,cursor:'pointer'}},h('div',{style:{position:'absolute',top:3,left:on?22:3,width:21,height:21,borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,0.3)',transition:'left .15s'}}));
+          return h('div',{},
+            this.topbar('ตั้งค่า','การตั้งค่าบัญชีและระบบ'),
+            h('div',{style:{background:C.card,borderRadius:16,border:`1px solid ${C.border}`,padding:22,maxWidth:520,display:'flex',flexDirection:'column',gap:18}},
+              h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between'}}, h('span',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},'โหมดมืด'), sw(this.state.dark,()=>this.setState({dark:!this.state.dark}))),
+              h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between'}}, h('span',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},'แจ้งเตือนสินค้าใกล้หมด'), sw(true)),
+              h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between'}}, h('span',{style:{fontSize:13.5,fontWeight:600,color:C.txDk}},'แจ้งเตือนทางอีเมล'), sw(false))));
+        }
+
+        renderApp(){
+          const h=React.createElement; const C=this.C;
+          const pages = { dashboard:this.renderDashboard, products:this.renderProducts, stockin:()=>this.renderStockForm('in'), stockout:()=>this.renderStockForm('out'), history:this.renderHistory, reports:this.renderReports, users:this.renderUsers, profile:this.renderProfile, settings:this.renderSettings };
+          const render = pages[this.state.page] || this.renderDashboard;
+          const contentPad = this.isMobile() ? '18px 16px' : (this.isTablet() ? '22px 24px' : '26px 32px');
+          return h('div',{style:{display:'flex',minHeight:'100vh',background:C.bg,fontFamily:this.bf,width:'100%',overflowX:'hidden'}},
+            this.sidebar(),
+            h('div',{style:{flex:1,minWidth:0,padding:contentPad,position:'relative'}}, render.call(this)),
+            this.state.toast ? h('div',{style:{position:'fixed',bottom:this.isMobile()?16:28,right:this.isMobile()?16:28,left:this.isMobile()?16:'auto',background:this.state.toast.kind==='error'?C.lRd:(this.state.toast.kind==='info'?C.blue:C.aGr),color:'#fff',padding:'13px 20px',borderRadius:12,fontSize:13.5,fontWeight:600,boxShadow:'0 12px 32px rgba(0,0,0,0.2)',display:'flex',alignItems:'center',gap:8,zIndex:100}}, this.ic('checkCircle',16,'#fff',2), this.state.toast.msg) : null);
+        }
+
+        renderVals(){
+          const v = this.state.view;
+          let screen;
+          if(v==='login') screen = this.renderLogin();
+          else if(v==='register') screen = this.renderRegister();
+          else if(v==='forgot') screen = this.renderForgot();
+          else screen = this.renderApp();
+          return { screen };
+        }
+      }
+    </script>
+  </body>
+</html>
