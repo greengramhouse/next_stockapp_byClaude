@@ -64,22 +64,26 @@ export function StockForm({
     e.preventDefault()
     if (!selected) return
     startTransition(async () => {
-      const res = await createMovement({
-        productId: selected.id,
-        type,
-        quantity: qty,
-        note,
-      })
-      if (res.ok) {
-        toast.success(
-          isOut
-            ? `เบิกจ่าย ${formatNumber(qty)} ${selected.unit} สำเร็จ`
-            : `รับเข้า ${formatNumber(qty)} ${selected.unit} สำเร็จ`,
-        )
-        setQtyStr("1")
-        setNote("")
-      } else {
-        toast.error(res.error)
+      try {
+        const res = await createMovement({
+          productId: selected.id,
+          type,
+          quantity: qty,
+          note,
+        })
+        if (res.ok) {
+          toast.success(
+            isOut
+              ? `เบิกจ่าย ${formatNumber(qty)} ${selected.unit} สำเร็จ`
+              : `รับเข้า ${formatNumber(qty)} ${selected.unit} สำเร็จ`,
+          )
+          setQtyStr("1")
+          setNote("")
+        } else {
+          toast.error(res.error)
+        }
+      } catch {
+        toast.error("เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง")
       }
     })
   }

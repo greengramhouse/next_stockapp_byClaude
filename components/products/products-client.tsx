@@ -29,6 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Panel } from "@/components/app/panel"
+import { PaginationBar, usePagination } from "@/components/app/pagination"
 import { StatusBadge } from "@/components/app/status-badge"
 import { useToast } from "@/components/app/toast"
 import { formatBaht, formatNumber } from "@/lib/format"
@@ -60,6 +61,9 @@ export function ProductsClient({ products }: { products: ProductRow[] }) {
       return matchQ && matchCat
     })
   }, [products, query, category])
+
+  // แบ่งหน้าหลังกรองเสมอ — เปลี่ยนเงื่อนไขค้นหาเมื่อไหร่จะเด้งกลับหน้า 1
+  const pagination = usePagination(filtered, `${query}|${category}`)
 
   function openAdd() {
     setEditing(null)
@@ -143,7 +147,7 @@ export function ProductsClient({ products }: { products: ProductRow[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((p) => (
+              {pagination.pageItems.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {p.sku}
@@ -213,6 +217,7 @@ export function ProductsClient({ products }: { products: ProductRow[] }) {
             </TableBody>
           </Table>
         </div>
+        <PaginationBar pagination={pagination} unitLabel="รายการ" />
       </Panel>
 
       <ProductDialog

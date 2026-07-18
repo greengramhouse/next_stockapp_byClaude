@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Bell, Menu } from "lucide-react"
 
@@ -10,19 +11,23 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { SidebarNav } from "./sidebar-nav"
 import { ThemeToggle } from "./theme-toggle"
+import { useSettings } from "./use-settings"
 import { ToastProvider } from "./toast"
 import { UserMenu } from "./user-menu"
 
 export function AppShell({
   children,
   lowStockCount = 0,
+  userName,
 }: {
   children: React.ReactNode
   lowStockCount?: number
+  userName?: string
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
+  const { settings } = useSettings()
   const meta = metaForPath(pathname)
 
   return (
@@ -32,7 +37,7 @@ export function AppShell({
         <aside
           className={cn(
             "sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 lg:block",
-            collapsed ? "w-[76px]" : "w-60",
+            collapsed ? "w-19" : "w-60",
           )}
         >
           <SidebarNav
@@ -82,17 +87,25 @@ export function AppShell({
               </div>
               <ThemeToggle />
               <Button
+                asChild
                 variant="outline"
                 size="icon"
                 className="relative"
-                aria-label="การแจ้งเตือน"
+                aria-label={
+                  lowStockCount > 0
+                    ? `สินค้าใกล้หมด ${lowStockCount} รายการ`
+                    : "การแจ้งเตือน"
+                }
+                title="ดูสินค้าใกล้หมดบนหน้าภาพรวม"
               >
-                <Bell />
-                {lowStockCount > 0 && (
-                  <span className="absolute right-2 top-2 size-2 rounded-full bg-error" />
-                )}
+                <Link href="/">
+                  <Bell />
+                  {settings.lowStockBadge && lowStockCount > 0 && (
+                    <span className="absolute top-2 right-2 size-2 rounded-full bg-error" />
+                  )}
+                </Link>
               </Button>
-              <UserMenu />
+              <UserMenu name={userName} />
             </div>
           </header>
 

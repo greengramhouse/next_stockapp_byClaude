@@ -40,6 +40,83 @@ export async function getWeekMovement(): Promise<DayMovement[]> {
   return buckets
 }
 
+export type TopMover = {
+  id: number
+  sku: string
+  name: string
+  unit: string
+  total: number
+}
+
+// สินค้าที่ถูกเบิกมากที่สุดใน N วันล่าสุด (Σ quantity ของ transaction type=OUT)
+export async function getTopOutProducts(
+  days = 30,
+  limit = 5,
+): Promise<TopMover[]> {
+  const since = startOfDay(new Date())
+  since.setDate(since.getDate() - (days - 1))
+
+  const grouped = await prisma.stockTransaction.groupBy({
+    by: ["productId"],
+    where: { type: "OUT", createdAt: { gte: since } },
+    _sum: { quantity: true },
+    orderBy: { _sum: { quantity: "desc" } },
+    take: limit,
+  })
+
+  if (grouped.length === 0) return []
+
+  const products = await prisma.product.findMany({
+    where: { id: { in: grouped.map((g) => g.productId) } },
+    select: { id: true, sku: true, name: true, unit: true },
+  })
+  const byId = new Map(products.map((p) => [p.id, p]))
+
+  return grouped.flatMap((g) => {
+    const product = byId.get(g.productId)
+    if (!product) return []
+    return [{ ...product, total: g._sum.quantity ?? 0 }]
+  })
+}
+
+export type LowStockProduct = {
+  id: number
+  sku: string
+  name: string
+  unit: string
+  quantity: number
+  reorderPoint: number
+}
+
+// จำนวนสินค้าที่ถึงจุดสั่งซื้อทั้งหมด — ใช้เป็น badge/ตัวเลขสรุป (ไม่ถูก limit ตัด)
+export async function getLowStockCount(): Promise<number> {
+  return prisma.product.count({
+    where: { quantity: { lte: prisma.product.fields.reorderPoint } },
+  })
+}
+
+// สินค้าที่ถึงจุดสั่งซื้อแล้ว (quantity <= reorderPoint) — ขาดหนักสุดขึ้นก่อน
+export async function getLowStockProducts(
+  limit = 8,
+): Promise<LowStockProduct[]> {
+  const products = await prisma.product.findMany({
+    where: { quantity: { lte: prisma.product.fields.reorderPoint } },
+    select: {
+      id: true,
+      sku: true,
+      name: true,
+      unit: true,
+      quantity: true,
+      reorderPoint: true,
+    },
+  })
+
+  // ขาดหนักสุด (reorderPoint − quantity มากสุด) ขึ้นก่อน
+  const deficit = (p: LowStockProduct) => p.reorderPoint - p.quantity
+
+  return products.sort((a, b) => deficit(b) - deficit(a)).slice(0, limit)
+}
+
 // มูลค่าสต็อกแยกตามหมวดหมู่ (Σ quantity × price) เรียงมากไปน้อย
 export async function getStockValueByCategory(): Promise<
   { category: string; value: number }[]

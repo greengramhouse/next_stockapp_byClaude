@@ -1,10 +1,20 @@
 "use server"
 
+import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
+import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
+
+// เช็ค session จริงกับ DB — Server Action ถูก POST ตรงจากภายนอกได้ ต้อง guard เอง
+// (proxy.ts เช็คแค่ cookie แบบ optimistic เชื่อไม่ได้)
+async function requireSession(): Promise<ActionResult | null> {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) return { ok: false, error: "กรุณาเข้าสู่ระบบก่อนทำรายการ" }
+  return null
+}
 
 export type ProductInput = {
   sku: string
@@ -58,6 +68,9 @@ function revalidateAll() {
 export async function createProduct(
   input: ProductInput,
 ): Promise<ActionResult> {
+  const unauth = await requireSession()
+  if (unauth) return unauth
+
   const err = validate(input, { requireQuantity: true })
   if (err) return { ok: false, error: err }
 
@@ -106,6 +119,9 @@ export async function updateProduct(
   id: number,
   input: ProductInput,
 ): Promise<ActionResult> {
+  const unauth = await requireSession()
+  if (unauth) return unauth
+
   // quantity แก้ผ่านรับเข้า/เบิกจ่ายเท่านั้น จึงไม่บังคับตรวจในนี้
   const err = validate(input, { requireQuantity: false })
   if (err) return { ok: false, error: err }
@@ -140,6 +156,9 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: number): Promise<ActionResult> {
+  const unauth = await requireSession()
+  if (unauth) return unauth
+
   try {
     // onDelete: Cascade จะลบ StockTransaction ของสินค้านี้ให้เอง
     await prisma.product.delete({ where: { id } })

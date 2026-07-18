@@ -15,14 +15,15 @@
 - บันทึกการเบิกจ่ายสินค้า (Stock Out) พร้อม**กันเบิกเกินจำนวนที่มีในสต็อก**
 - Dashboard สรุปภาพรวมสต็อก + แจ้งเตือนสินค้าใกล้หมด
 - ประวัติการเคลื่อนไหว, ค้นหา/กรอง, Export CSV
+- ระบบยืนยันตัวตน (Auth) ด้วย **Better Auth**: register / login / forgot-password / reset-password และ **guard ทุกหน้าด้วย proxy (Next.js 16)** — ผู้ใช้ที่ล็อกอินแล้วมีสิทธิ์เท่ากันทุกคน
 
 **นอกขอบเขต (Out of Scope) สำหรับ MVP:**
 
-- ระบบ Login / การแยกสิทธิ์ผู้ใช้ (roles) — ผู้ทำรายการระบุชื่อเป็นข้อความอิสระ
+- การแยกสิทธิ์ผู้ใช้ (roles / permissions) — ทุกบัญชีที่ล็อกอินแล้วเข้าถึงได้ทุกฟีเจอร์เท่ากัน
 - ระบบอนุมัติเบิกจ่าย (approval workflow) หลายขั้น
 - การเชื่อมต่อระบบบัญชี/ERP ภายนอก
 
-**ผู้ใช้งาน:** พนักงานคลังใช้ร่วมกันโดยไม่ต้องล็อกอิน
+**ผู้ใช้งาน:** พนักงานคลัง — ต้องล็อกอินก่อนใช้งาน ทุกบัญชีมีสิทธิ์เท่ากัน (ยังไม่มีการแยก role)
 
 ---
 
@@ -121,6 +122,8 @@ model StockTransaction {
 
 > หมายเหตุ: relation ใช้ `onDelete: Cascade` — การลบ `Product` จะลบ `StockTransaction` ของสินค้านั้นทิ้งด้วย (ledger คงอยู่ตราบที่สินค้ายังไม่ถูกลบ)
 
+> หมายเหตุ (Auth): model ฝั่งยืนยันตัวตน (`user` / `session` / `account` / `verification`) จะถูกเพิ่มโดย Better Auth ตอนลงมือทำ F8 — ยังไม่กำหนดไว้ใน spec รอบนี้
+
 ---
 
 ## 3. ฟีเจอร์ทั้งหมด + Acceptance Criteria
@@ -165,6 +168,21 @@ model StockTransaction {
 
 - [x] มีสคริปต์ seed สร้างสินค้า SKU-1001 ถึง SKU-1007 พร้อมข้อมูลเคลื่อนไหวตัวอย่าง
 
+### F8 — ระบบยืนยันตัวตน (Auth — Better Auth)
+
+- [x] สมัครสมาชิก (register) ด้วย email + password
+- [x] **AC:** email ซ้ำกับบัญชีที่มีอยู่ → ปฏิเสธและแสดง error ชัดเจน (422 `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL`)
+- [x] เข้าสู่ระบบ (login) / ออกจากระบบ (logout)
+- [x] ลืมรหัสผ่าน (forgot-password) → ส่งลิงก์รีเซ็ต + ตั้งรหัสผ่านใหม่ (reset-password)
+- [x] **AC:** token รีเซ็ตรหัสผ่านมีวันหมดอายุ (1 ชม.) และใช้ได้ครั้งเดียว
+- [x] **AC:** ทุกหน้าใน `app/(app)/` ถูก guard — ผู้ที่ยังไม่ล็อกอินถูก redirect ไปหน้า login (ใช้ proxy ของ Next.js 16)
+- [x] **AC:** หน้า auth (login / register / forgot-password / reset-password) เข้าถึงได้โดยไม่ต้องล็อกอิน
+- [x] **AC:** ยังไม่มีการแยก role — ทุกบัญชีที่ล็อกอินแล้วมีสิทธิ์เท่ากัน
+
+> ข้อควรระวัง: **ห้ามตั้ง `emailAndPassword.autoSignIn: false`** ใน `lib/auth.ts` — Better Auth ≥1.6 จะสลับไปโหมดกัน email enumeration แล้วตอบ **200 พร้อม user ปลอม** เมื่อสมัครด้วยอีเมลซ้ำ (ไม่มีการสร้าง user จริง) ซึ่งขัดกับ AC ข้างต้น หน้า register จึงใช้ค่า default แล้ว `signOut()` ทิ้ง session ที่ Better Auth สร้างให้อัตโนมัติ ก่อนพาไป `/login`
+>
+> ลิงก์รีเซ็ตรหัสผ่านยังไม่ต่อ email provider จริง — dev mode จะ log ลิงก์ออก console (ดู `sendResetPassword` ใน `lib/auth.ts`)
+
 ---
 
 ## 4. แผนการพัฒนา (5 Phases)
@@ -189,6 +207,7 @@ model StockTransaction {
 - [x] Dashboard — การ์ดสรุป + รายการสินค้าใกล้หมด (`quantity <= reorderPoint`)
 - [x] หน้าประวัติการเคลื่อนไหว + Export CSV
 - [x] Custom Slash Commands สำหรับงานที่ทำบ่อย (เช่น `/add-product`, `/migrate`, `/seed`)
+- [x] ระบบ Auth (Better Auth): login / register / forgot-password / reset-password + guard ทุกหน้าด้วย proxy (Next.js 16) — ดู F8
 
 ### 🤖 Phase 3 — Agentic Quality (วันที่ 3)
 

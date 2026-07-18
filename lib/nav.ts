@@ -6,6 +6,8 @@ import {
   History,
   BarChart3,
   Users,
+  UserRound,
+  Settings,
   type LucideIcon,
 } from "lucide-react"
 
@@ -43,6 +45,8 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/reports", label: "รายงาน", icon: BarChart3 },
       { href: "/users", label: "ผู้ใช้งาน", icon: Users },
+      { href: "/profile", label: "โปรไฟล์", icon: UserRound },
+      { href: "/settings", label: "ตั้งค่า", icon: Settings },
     ],
   },
 ]

@@ -21,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Panel } from "@/components/app/panel"
+import { PaginationBar, usePagination } from "@/components/app/pagination"
 import { cn } from "@/lib/utils"
 import { formatDateTime, formatNumber } from "@/lib/format"
 import { rangeLabels, rangeStart, type RangeKey } from "@/lib/range"
@@ -56,6 +57,9 @@ export function HistoryClient({ transactions }: { transactions: TxRow[] }) {
       return matchQ && matchType && matchRange
     })
   }, [transactions, query, type, range])
+
+  // แบ่งหน้าหลังกรองเสมอ — เปลี่ยนเงื่อนไขค้นหาเมื่อไหร่จะเด้งกลับหน้า 1
+  const pagination = usePagination(filtered, `${query}|${type}|${range}`)
 
   const exportUrl = useMemo(() => {
     const params = new URLSearchParams()
@@ -112,7 +116,7 @@ export function HistoryClient({ transactions }: { transactions: TxRow[] }) {
       {/* Table */}
       <Panel className="overflow-hidden">
         <div className="overflow-x-auto">
-          <Table className="min-w-[760px]">
+          <Table className="min-w-190">
             <TableHeader>
               <TableRow className="bg-background-alt hover:bg-background-alt">
                 <TableHead className="text-muted-foreground">SKU</TableHead>
@@ -128,7 +132,7 @@ export function HistoryClient({ transactions }: { transactions: TxRow[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((t) => {
+              {pagination.pageItems.map((t) => {
                 const isIn = t.type === "IN"
                 return (
                   <TableRow key={t.id}>
@@ -187,6 +191,7 @@ export function HistoryClient({ transactions }: { transactions: TxRow[] }) {
             </TableBody>
           </Table>
         </div>
+        <PaginationBar pagination={pagination} unitLabel="รายการ" />
       </Panel>
     </div>
   )

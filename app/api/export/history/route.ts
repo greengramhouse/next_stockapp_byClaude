@@ -1,3 +1,6 @@
+import { headers } from "next/headers"
+
+import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { csvResponse, toCsv } from "@/lib/csv"
 import { isRangeKey, rangeStart } from "@/lib/range"
@@ -13,6 +16,12 @@ function formatStamp(d: Date): string {
 
 // GET /api/export/history?q=&type=IN|OUT&range=today|7d|30d → ดาวน์โหลดประวัติเป็น CSV
 export async function GET(request: Request) {
+  // proxy ไม่ครอบ /api — route นี้ต้องเช็ค session เอง
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) {
+    return new Response("ต้องเข้าสู่ระบบก่อนดาวน์โหลดรายงาน", { status: 401 })
+  }
+
   const { searchParams } = new URL(request.url)
   const q = searchParams.get("q")?.trim()
   const type = searchParams.get("type")

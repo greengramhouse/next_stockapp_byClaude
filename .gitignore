@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# MCP — มี connection string/credentials ห้าม commit
+.mcp.json
+
 # vercel
 .vercel
 
@@ -42,3 +45,6 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# Claude Code worktrees ชั่วคราว (สำเนา repo — ห้าม commit) แต่เก็บ agents/commands ไว้
+.claude/worktrees/

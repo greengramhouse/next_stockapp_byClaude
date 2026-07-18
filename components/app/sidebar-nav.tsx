@@ -7,6 +7,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { navGroups } from "@/lib/nav"
+import { useSettings } from "./use-settings"
 
 type SidebarNavProps = {
   collapsed?: boolean
@@ -27,6 +28,7 @@ export function SidebarNav({
   lowStockCount = 0,
 }: SidebarNavProps) {
   const pathname = usePathname()
+  const { settings } = useSettings()
 
   return (
     <div className="gg-sidebar-gradient flex h-full flex-col text-sidebar-foreground">
@@ -90,7 +92,9 @@ export function SidebarNav({
                 const active = isActive(pathname, item.href)
                 const Icon = item.icon
                 const badge =
-                  item.badgeKey === "lowStock" && lowStockCount > 0
+                  item.badgeKey === "lowStock" &&
+                  settings.lowStockBadge &&
+                  lowStockCount > 0
                     ? lowStockCount
                     : undefined
                 return (

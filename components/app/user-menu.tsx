@@ -1,8 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
-import { LogOut, Settings, User } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Loader2, LogOut, Settings, User } from "lucide-react"
 
+import { signOut } from "@/lib/auth-client"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +22,16 @@ export function UserMenu({
   name?: string
   role?: string
 }) {
+  const router = useRouter()
+  const [signingOut, setSigningOut] = useState(false)
   const initial = name.trim().charAt(0) || "ก"
+
+  async function onSignOut() {
+    setSigningOut(true)
+    await signOut()
+    router.push("/login")
+    router.refresh()
+  }
 
   return (
     <DropdownMenu>
@@ -54,13 +66,18 @@ export function UserMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          onSelect={(e) => {
-            // MVP ไม่มีระบบ login — ปุ่มนี้เป็น placeholder ตาม design
-            e.preventDefault()
+          disabled={signingOut}
+          onSelect={(event) => {
+            event.preventDefault()
+            onSignOut()
           }}
         >
-          <LogOut className="size-4" />
-          ออกจากระบบ
+          {signingOut ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <LogOut className="size-4" />
+          )}
+          {signingOut ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

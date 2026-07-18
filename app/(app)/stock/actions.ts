@@ -1,7 +1,9 @@
 "use server"
 
+import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 
+import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
 export type MovementType = "IN" | "OUT"
@@ -22,6 +24,9 @@ class OverdrawError extends Error {}
 export async function createMovement(
   input: MovementInput,
 ): Promise<MovementResult> {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) return { ok: false, error: "กรุณาเข้าสู่ระบบก่อนทำรายการ" }
+
   const qty = input.quantity
   if (!Number.isInteger(qty) || qty <= 0) {
     return { ok: false, error: "จำนวนต้องเป็นจำนวนเต็มที่มากกว่า 0" }
@@ -83,6 +88,10 @@ export async function createMovement(
         error: `สต็อกไม่พอ — "${product.name}" คงเหลือ ${product.quantity} ${product.unit} แต่ขอเบิก ${qty}`,
       }
     }
-    throw e
+    // สินค้าถูกลบไประหว่างทำรายการ (updateManyเจอ แต่ create/findUniqueOrThrow ไม่เจอ)
+    if (e && typeof e === "object" && "code" in e && e.code === "P2025") {
+      return { ok: false, error: "ไม่พบสินค้านี้ในระบบ (อาจถูกลบไปแล้ว)" }
+    }
+    return { ok: false, error: "บันทึกรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" }
   }
 }
