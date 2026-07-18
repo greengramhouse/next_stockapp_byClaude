@@ -31,7 +31,7 @@ services:
 
   migrate:
     # image คนละตัวกับ app: builder stage มี prisma CLI + schema/migrations ครบ
-    image: ${MIGRATE_IMAGE:-ghcr.io/greengramhouse/next_stockapp_byClaude:migrate}
+    image: ${MIGRATE_IMAGE:-ghcr.io/greengramhouse/next_stockapp_byclaude:migrate}
     container_name: stock-migrate
     restart: "no"
     # prod: รันแค่ migrate deploy — ไม่ seed (ไม่ยัดข้อมูลตัวอย่างลงฐานข้อมูล prod)
@@ -47,7 +47,7 @@ services:
       - stock-network
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/greengramhouse/next_stockapp_byClaude:latest}
+    image: ${APP_IMAGE:-ghcr.io/greengramhouse/next_stockapp_byclaude:latest}
     container_name: stock-app
     restart: unless-stopped
     env_file:

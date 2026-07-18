@@ -92,12 +92,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # ghcr บังคับ repository name เป็นตัวพิมพ์เล็กทั้งหมด — github.repository อาจมีตัวใหญ่
+      # (เช่น .../next_stockapp_byClaude) จึงต้อง lowercase เองก่อนใช้เป็น tag
+      - name: Lowercase image name
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          # ghcr.io/<owner>/<repo> (metadata-action lowercase ให้อัตโนมัติ)
-          images: ghcr.io/${{ github.repository }}
+          images: ${{ steps.img.outputs.name }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=short
@@ -127,7 +132,7 @@ jobs:
           target: builder
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:migrate
-            ghcr.io/${{ github.repository }}:migrate-${{ github.sha }}
+            ${{ steps.img.outputs.name }}:migrate
+            ${{ steps.img.outputs.name }}:migrate-${{ github.sha }}
           # builder layers ถูก build แล้วตอน step ก่อนหน้า — รอบนี้อ่านจาก cache ล้วน
           cache-from: type=gha

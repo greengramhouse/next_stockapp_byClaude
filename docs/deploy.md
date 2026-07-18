@@ -9,7 +9,7 @@ git push main  ──▶  test → build-and-push  ──▶  :latest (app)     
                                                 :migrate (builder)        (db + migrate + app)
 ```
 
-- **image ที่ CI สร้าง:** `ghcr.io/greengramhouse/next_stockapp_byClaude`
+- **image ที่ CI สร้าง:** `ghcr.io/greengramhouse/next_stockapp_byclaude` (ghcr บังคับตัวพิมพ์เล็ก)
   - `:latest`, `:sha-<short>` → app (runner/standalone, ~298MB)
   - `:migrate`, `:migrate-<sha>` → builder stage (มี prisma CLI + migrations) สำหรับ service migrate
 - ไฟล์ที่เกี่ยวข้อง: [`Dockerfile`](../Dockerfile), [`docker-compose.prod.yml`](../docker-compose.prod.yml), [`setup-vps.sh`](../setup-vps.sh), [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
