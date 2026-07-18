@@ -43,7 +43,9 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          # ต้อง 10+ : pnpm-workspace.yaml เก็บ setting dangerouslyAllowAllBuilds (ฟีเจอร์ pnpm 10+)
+          # pnpm 9 จะ error "packages field missing or empty" เพราะบังคับให้มี packages:
+          version: 10
 
       - name: Setup Node
         uses: actions/setup-node@v4
