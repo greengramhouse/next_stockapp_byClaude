@@ -1,0 +1,37 @@
+# dependencies / build output — สร้างใหม่ใน image
+node_modules
+.next
+.turbo
+
+# Prisma client ที่ generate — สร้างใหม่ด้วย prisma generate ใน builder
+src/generated
+
+# env / secrets — ห้าม copy เข้า image (ส่งผ่าน runtime env แทน)
+.env
+.env.*
+!.env.example
+
+# git / ci / editor
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# claude / worktrees / docs / tests — ไม่จำเป็นตอน build production
+.claude
+docs
+__tests__
+**/*.test.ts
+**/*.test.tsx
+vitest.config.ts
+
+# docker เอง
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# misc
+README.md
+*.log
+npm-debug.log*

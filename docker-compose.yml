@@ -1,0 +1,89 @@
+# docker compose up --build
+# ลำดับ: db (รอ healthy) -> migrate (deploy + seed แล้วจบ) -> app
+# ทุก service ต่อ Postgres ผ่าน host ภายใน network คือ db:5432
+# ค่าต่าง ๆ อ่านจากไฟล์ .env (คัดลอกจาก .env.example)
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stock-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # map ออก host ที่ 5434 ให้ตรงกับ dev เดิม (prisma studio ฯลฯ ต่อ localhost:5434 ได้)
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - stock-network
+    healthcheck:
+      # $$ = escape ไม่ให้ compose แทนค่า ให้ตัวแปรถูก eval ในคอนเทนเนอร์
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  migrate:
+    # ใช้ builder stage — มี prisma CLI + tsx + generated client + schema/migrations ครบ
+    build:
+      context: .
+      target: builder
+    container_name: stock-migrate
+    restart: "no"
+    command: sh -c "pnpm exec prisma migrate deploy && pnpm exec prisma db seed"
+    env_file:
+      - .env
+    environment:
+      # override host ให้ชี้ service db ภายใน network (แทน localhost ในไฟล์ .env)
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - stock-network
+
+  app:
+    build:
+      context: .
+      # NEXT_PUBLIC_* ถูกฝังตอน build ต้องส่งเป็น build arg
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+    container_name: stock-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        # รอ migrate รันเสร็จ (exit 0) ก่อนค่อยสตาร์ต app
+        condition: service_completed_successfully
+    networks:
+      - stock-network
+    healthcheck:
+      # busybox wget มีใน alpine (ไม่มี curl) — ใช้ 127.0.0.1 ไม่ใช่ localhost
+      # (localhost ใน busybox resolve เป็น IPv6 ::1 ก่อน แต่ server listen แค่ IPv4 0.0.0.0)
+      test:
+        ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  stock-network:
+    name: stock-network
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: postgres_data

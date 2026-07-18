@@ -1,6 +1,7 @@
-allowBuilds:
-  '@prisma/engines': true
-  esbuild: true
-  prisma: true
-  sharp: true
-  unrs-resolver: true
+# pnpm 10+ ปิดการรัน build script (postinstall) ของ dependency โดย default เพื่อความปลอดภัย
+# โปรเจกต์นี้ต้องรัน build ของ sharp (next/image), esbuild, prisma engine, unrs-resolver
+# จึงอนุญาตให้รันได้ — เป็นพฤติกรรม default เดิมก่อน pnpm 10 ปลอดภัยเพราะ lockfile ถูก pin
+#
+# หมายเหตุ: key per-package `allowBuilds` เป็นของ node_modules/.modules.yaml (สร้างโดย
+# `pnpm approve-builds`) ไม่ใช่ของไฟล์นี้ จึงใช้ dangerouslyAllowAllBuilds ที่ตั้งระดับโปรเจกต์ได้
+dangerouslyAllowAllBuilds: true
