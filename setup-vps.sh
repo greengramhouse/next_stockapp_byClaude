@@ -15,7 +15,7 @@ DEPLOY_USER="deploy"
 
 # วาง public key จริงตรงนี้ (เช่นจาก ~/.ssh/id_ed25519.pub ในเครื่องคุณ)
 # ต้องแทนที่คำว่า REPLACE_ME ทั้งหมดก่อนรัน
-SSH_PUBLIC_KEY="ssh-ed25519 AAAAC3NzaC1lZC1REPLACE_ME_WITH_YOUR_REAL_PUBLIC_KEY you@your-machine"
+SSH_PUBLIC_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBkLsTgULkrt4Ilsg+Vab3DMSVkRd6+ce/OAL98Q/Mu deploy@stock-app"
 
 # ─────────────────────────────────────────────────────────────
 # ตัวช่วยแสดงสถานะ (สี + ตัวนับ step)
