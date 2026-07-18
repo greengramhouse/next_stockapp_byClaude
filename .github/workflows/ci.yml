@@ -118,3 +118,16 @@ jobs:
           # GitHub Actions cache สำหรับ layer ของ buildx
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # image ที่ 2: builder stage (มี prisma CLI + schema/migrations) สำหรับ service migrate ตอน deploy
+      - name: Build and push migrate image (builder stage)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          target: builder
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:migrate
+            ghcr.io/${{ github.repository }}:migrate-${{ github.sha }}
+          # builder layers ถูก build แล้วตอน step ก่อนหน้า — รอบนี้อ่านจาก cache ล้วน
+          cache-from: type=gha
