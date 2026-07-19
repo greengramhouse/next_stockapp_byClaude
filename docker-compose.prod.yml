@@ -56,8 +56,9 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
     ports:
-      # เปิด 3000 ให้ reverse proxy (nginx/caddy) ต่อ — หรือเปลี่ยนเป็น 127.0.0.1:3000:3000 ถ้าไม่ให้เข้าตรง
-      - "3000:3000"
+      # ผูกกับ loopback เท่านั้น — ให้ reverse proxy (Caddy) บนเครื่องต่อได้ แต่เข้าตรงจากเน็ตไม่ได้
+      # (สำคัญ: Docker แทรกกฎ iptables เองข้าม UFW ถ้า publish 0.0.0.0 จะโดนเข้าตรงแม้ UFW ปิด port)
+      - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
