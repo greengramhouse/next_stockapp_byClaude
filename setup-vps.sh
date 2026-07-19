@@ -64,6 +64,19 @@ fi
 usermod -aG sudo "${DEPLOY_USER}"
 info "เพิ่ม '${DEPLOY_USER}' เข้ากลุ่ม sudo แล้ว"
 
+# user ถูกสร้างแบบ --disabled-password (login ผ่าน SSH key เท่านั้น) จึงไม่มีรหัสให้ sudo ถาม
+# ต้องตั้ง NOPASSWD ไม่งั้น sudo ใช้ไม่ได้เลย และเมื่อปิด root login แล้วจะไม่มีทางยกสิทธิ์ (ล็อกตัวเอง)
+SUDOERS_FILE="/etc/sudoers.d/${DEPLOY_USER}"
+echo "${DEPLOY_USER} ALL=(ALL) NOPASSWD:ALL" > "${SUDOERS_FILE}"
+chmod 440 "${SUDOERS_FILE}"
+# ตรวจ syntax sudoers ก่อน (ถ้าพังจะทำให้ sudo ใช้ไม่ได้ทั้งเครื่อง) — ไม่ผ่านให้ลบทิ้ง
+if ! visudo -cf "${SUDOERS_FILE}"; then
+  err "sudoers ${SUDOERS_FILE} ไม่ผ่านการตรวจสอบ — ลบทิ้งเพื่อความปลอดภัย"
+  rm -f "${SUDOERS_FILE}"
+  exit 1
+fi
+info "ตั้ง NOPASSWD sudo ให้ '${DEPLOY_USER}' แล้ว (${SUDOERS_FILE})"
+
 # ─────────────────────────────────────────────────────────────
 # 2) สร้าง .ssh และวาง public key ลง authorized_keys
 # 3) ตั้ง permission: .ssh=700, authorized_keys=600
@@ -176,7 +189,9 @@ info "sshd_config ผ่านการตรวจสอบ"
 log "restart SSH service และเปิดใช้งาน fail2ban"
 
 # ชื่อ unit ของ SSH บน Ubuntu คือ 'ssh' (ไม่ใช่ 'sshd')
-if systemctl list-unit-files | grep -q '^ssh\.service'; then
+# ใช้ 'systemctl cat' เช็คว่ามี unit อยู่จริง — ห้ามใช้ 'list-unit-files | grep -q'
+# เพราะ grep -q ปิด pipe เร็ว → systemctl โดน SIGPIPE → pipefail มองว่า fail → เลือกชื่อผิด
+if systemctl cat ssh.service >/dev/null 2>&1; then
   SSH_SVC="ssh"
 else
   SSH_SVC="sshd"
